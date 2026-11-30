@@ -34,6 +34,35 @@ export interface InventoryEvidenceInput {
 
 const SUPPORTED_INVENTORY_VERSIONS = new Set<string>(INVENTORY_VERSIONS);
 
+const NEED_SCOPE: Record<string, ReadonlySet<string>> = {
+  'sdk_init.': new Set(['sdk_init_scan']),
+  'cookie.': new Set(['header_scan']),
+  'cmp.': new Set(['form_scan']),
+};
+
+function isNeedSignal(signal: InventorySignalLike): boolean {
+  return (
+    signal.token.startsWith('pii_field.') ||
+    signal.token === 'consent_gate' ||
+    signal.token === 'privacy_notice_link' ||
+    Object.keys(NEED_SCOPE).some((prefix) => signal.token.startsWith(prefix))
+  );
+}
+
+function eligibleDetectors(signals: readonly InventorySignalLike[]): Set<string> {
+  const detectors = new Set<string>();
+  for (const signal of signals) {
+    if (!isNeedSignal(signal)) continue;
+    detectors.add(signal.detector);
+    for (const [prefix, scoped] of Object.entries(NEED_SCOPE)) {
+      if (signal.token.startsWith(prefix)) {
+        for (const detector of scoped) detectors.add(detector);
+      }
+    }
+  }
+  return detectors;
+}
+
 /** Turns bounded inventory signals into evidence references, never source text. */
 export function inventoryEvidence(input: InventoryEvidenceInput): ControlEvidence[] {
   const report = input.report;
@@ -43,13 +72,8 @@ export function inventoryEvidence(input: InventoryEvidenceInput): ControlEvidenc
     ...report.signals,
     ...report.facts.flatMap((fact) => [...fact.signals]),
   ]);
-  const needSignals = signals.filter(
-    (signal) =>
-      signal.token.startsWith('pii_field.') ||
-      signal.token === 'consent_gate' ||
-      signal.token === 'privacy_notice_link',
-  );
-  const needDetectors = new Set(needSignals.map((signal) => signal.detector));
+  const needSignals = signals.filter(isNeedSignal);
+  const needDetectors = eligibleDetectors(signals);
   const seen = new Set<string>();
   const evidence: ControlEvidence[] = [];
 
