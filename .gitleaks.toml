@@ -14,3 +14,8 @@ regexAllowed = ['''AKIA1234567890ABCDEF''']
 description = "tests/golden-repos/leaked-aws-key pins a fake AWS key so the Phase 4 golden runner can assert gitleaks aws-access-token detection; allowed for that exact string in that fixture directory only so real leaks elsewhere still fail. CI suppression only — the golden runner must scan with an explicit default config, not this file"
 paths = ['''tests/golden-repos/leaked-aws-key/''']
 regexAllowed = ['''AKIAABCDEFGHIJKLMNOP''']
+
+[[allowlists]]
+description = "apps/scan-runner/src/scan_runner/dpdp_inventory/consenti_patterns.py pins the public LinkedIn cookie name UserMatchHistory verbatim from upstream pattern data; it is a well-known browser cookie identifier, not a credential; allowed for that exact string on that exact path only so real leaks elsewhere still fail"
+paths = ['''apps/scan-runner/src/scan_runner/dpdp_inventory/consenti_patterns\.py$''']
+regexAllowed = ['''UserMatchHistory''']
