@@ -46,3 +46,61 @@ def test_analyzer_registers_all_three_detectors(tmp_path):
 
 def test_detector_skips_after_deadline(tmp_path):
     assert scan_cookie(_repo(tmp_path), 0.0).status == "skipped"
+
+
+def test_sdk_init_matches_catalog_init_keys(tmp_path):
+    (tmp_path / "sdk.js").write_text(
+        "const sdk = googleAnalytics;\n"
+        "const pixel = metaPixel;\n"
+        "Sentry.init();\n",
+        encoding="utf-8",
+    )
+    tokens = {signal["token"] for signal in scan_sdk_init(tmp_path, float("inf")).signals}
+    assert {
+        "sdk_init.google_analytics",
+        "sdk_init.meta_pixel",
+        "sdk_init.sentry",
+    } <= tokens
+    assert all(
+        raw not in token
+        for token in tokens
+        for raw in ("googleAnalytics", "metaPixel", "Sentry")
+    )
+
+
+def test_cmp_matches_vendor_domain_and_label(tmp_path):
+    (tmp_path / "cmp.js").write_text(
+        "https://www.cookielaw.org/script.js\n"
+        "Accept all\n",
+        encoding="utf-8",
+    )
+    tokens = {signal["token"] for signal in scan_cmp(tmp_path, float("inf")).signals}
+    assert {"cmp.onetrust", "cmp.consent_action"} <= tokens
+    assert all(
+        "cookielaw.org" not in token and "Accept all" not in token for token in tokens
+    )
+
+
+def test_all_detector_slugs_are_allowlisted(tmp_path):
+    from scan_runner.dpdp_inventory import consenti_patterns as patterns
+
+    allowed = {
+        slug
+        for slug, _ in (
+            *patterns.TRACKER_PATTERNS,
+            *patterns.DOMAIN_SUFFIXES,
+            *patterns.SDK_INIT_KEYS,
+            *patterns.CMP_VENDOR_DOMAINS,
+        )
+    } | {patterns.CMP_LABEL_SLUG}
+    values = [
+        *(value for _, value in patterns.TRACKER_PATTERNS),
+        *(value for _, value in patterns.DOMAIN_SUFFIXES),
+        *patterns.CONSENT_LABELS,
+        *(value for _, value in patterns.SDK_INIT_KEYS),
+        *(value for _, value in patterns.CMP_VENDOR_DOMAINS),
+    ]
+    (tmp_path / "all.js").write_text("\n".join(values), encoding="utf-8")
+    for detector in (scan_cookie, scan_sdk_init, scan_cmp):
+        for signal in detector(tmp_path, float("inf")).signals:
+            assert signal["token"].split(".", 1)[1] in allowed
