@@ -154,6 +154,13 @@ TRACKER_PATTERNS: Final[tuple[tuple[str, str], ...]] = (
     ("surveymonkey", "feedback_id"),
     ("usabilla", "usbl."),
 )
+# Init keys come from packages/rule-packs/v2/sdk_catalog.yaml, NOT the consenti snapshot.
+# "sentry" is canonicalised from the catalog key; there is no consenti vendor slug for it.
+SDK_INIT_KEYS: Final[tuple[tuple[str, str], ...]] = (
+    ("google_analytics", "googleAnalytics"),
+    ("meta_pixel", "metaPixel"),
+    ("sentry", "sentry"),
+)
 DOMAIN_SUFFIXES: Final[tuple[tuple[str, str], ...]] = (
     ("google_analytics", "google-analytics.com"),
     ("google_analytics", "analytics.google.com"),
@@ -259,6 +266,19 @@ DOMAIN_SUFFIXES: Final[tuple[tuple[str, str], ...]] = (
     ("didomi", "didomi.io"),
     ("quantcast_choice", "quantcast.com"),
 )
+# CMP-vendor subset of the pinned DOMAIN_SUFFIXES, selected by the CMP vendor names
+# named in upstream button-labels.ts BANNER_CONTAINER_SELECTORS.
+CMP_VENDOR_DOMAINS: Final[tuple[tuple[str, str], ...]] = (
+    ("onetrust", "cookielaw.org"),
+    ("onetrust", "onetrust.com"),
+    ("syrenis_cassie", "cassiecloud.com"),
+    ("cookiebot", "cookiebot.com"),
+    ("cookiebot", "cookiebot.net"),
+    ("didomi", "didomi.io"),
+    ("quantcast_choice", "quantcast.com"),
+)
+# Fixed category slug for multi-locale label matches (not vendor-derived).
+CMP_LABEL_SLUG: Final[str] = "consent_action"
 CONSENT_LABELS: Final[tuple[str, ...]] = (
     "#consenti-banner",
     "#consenti-modal",
