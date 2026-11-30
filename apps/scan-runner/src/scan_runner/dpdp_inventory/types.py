@@ -11,6 +11,9 @@ MODULE_KEYS: Final[tuple[str, ...]] = (
     "form_scan",
     "mechanism_scan",
     "artefact_scan",
+    "sdk_init_scan",
+    "cookie_scan",
+    "cmp_scan",
 )
 DETECTOR_STATUSES: Final[frozenset[str]] = frozenset(
     {"completed", "failed", "timed_out", "skipped"}
