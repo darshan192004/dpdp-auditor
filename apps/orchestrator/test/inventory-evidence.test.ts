@@ -180,4 +180,43 @@ describe('inventoryEvidence', () => {
     });
     expect(evidence.some((item) => item.kind === 'positive')).toBe(false);
   });
+
+  const scopeRules: InventoryRule[] = [
+    {
+      controlCode: 'DPDPA-8.4-SESSION-01',
+      detector: 'header_scan',
+      token: 'session_secure',
+      mode: 'absence',
+      confidence: 'inferred',
+    },
+    {
+      controlCode: 'DPDPA-8.4-BACKUP-01',
+      detector: 'artefact_scan',
+      token: 'backup_policy',
+      mode: 'absence',
+      confidence: 'direct',
+      pathHint: 'backup-policy.md',
+    },
+  ];
+
+  it('does not let new need prefixes activate artefact absence rules', () => {
+    const evidence = inventoryEvidence({
+      report: needReport('cookie.google_analytics', 'cookie_scan'),
+      rules: scopeRules,
+      detectorStatuses: {
+        cookie_scan: 'completed',
+        header_scan: 'completed',
+        artefact_scan: 'completed',
+      },
+    });
+    expect(evidence).toEqual([
+      expect.objectContaining({
+        controlCode: 'DPDPA-8.4-SESSION-01',
+        kind: 'missing_control',
+        scanner: 'header_scan',
+        scannerRuleId: 'session_secure',
+      }),
+    ]);
+    expect(evidence.some((item) => item.controlCode === 'DPDPA-8.4-BACKUP-01')).toBe(false);
+  });
 });
