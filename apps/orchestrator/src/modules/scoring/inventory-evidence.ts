@@ -40,11 +40,17 @@ const NEED_SCOPE: Record<string, ReadonlySet<string>> = {
   'cmp.': new Set(['form_scan']),
 };
 
-function isNeedSignal(signal: InventorySignalLike): boolean {
+function isBaseNeedSignal(signal: InventorySignalLike): boolean {
   return (
     signal.token.startsWith('pii_field.') ||
     signal.token === 'consent_gate' ||
-    signal.token === 'privacy_notice_link' ||
+    signal.token === 'privacy_notice_link'
+  );
+}
+
+function isNeedSignal(signal: InventorySignalLike): boolean {
+  return (
+    isBaseNeedSignal(signal) ||
     Object.keys(NEED_SCOPE).some((prefix) => signal.token.startsWith(prefix))
   );
 }
@@ -72,7 +78,7 @@ export function inventoryEvidence(input: InventoryEvidenceInput): ControlEvidenc
     ...report.signals,
     ...report.facts.flatMap((fact) => [...fact.signals]),
   ]);
-  const needSignals = signals.filter(isNeedSignal);
+  const needSignals = signals.filter(isBaseNeedSignal);
   const needDetectors = eligibleDetectors(signals);
   const seen = new Set<string>();
   const evidence: ControlEvidence[] = [];
