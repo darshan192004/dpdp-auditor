@@ -1,4 +1,4 @@
-"""Deadline-aware orchestration for the four bounded inventory detectors."""
+"""Deadline-aware orchestration for the bounded inventory detectors."""
 
 from __future__ import annotations
 
@@ -8,17 +8,23 @@ from pathlib import Path
 from typing import Any
 
 from .artefact_scan import scan_artefacts
+from .cmp_scan import scan_cmp
+from .cookie_scan import scan_cookie
 from .form_scan import scan_form
 from .mechanism_scan import scan_mechanisms
 from .schema_scan import scan_schema
+from .sdk_init_scan import scan_sdk_init
 from .types import DETECTOR_STATUSES, MODULE_KEYS, ModuleResult, utc_now
 
-INVENTORY_VERSION = "inventory-1.0.0"
+INVENTORY_VERSION = "inventory-1.1.0"
 _DETECTORS: tuple[tuple[str, Callable[[Path, float], ModuleResult]], ...] = (
     ("schema_scan", scan_schema),
     ("form_scan", scan_form),
     ("mechanism_scan", scan_mechanisms),
     ("artefact_scan", scan_artefacts),
+    ("sdk_init_scan", scan_sdk_init),
+    ("cookie_scan", scan_cookie),
+    ("cmp_scan", scan_cmp),
 )
 
 

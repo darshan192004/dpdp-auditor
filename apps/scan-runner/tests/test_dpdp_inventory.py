@@ -58,12 +58,15 @@ def _copy_fixture(tmp_path: Path, name: str) -> Path:
 def test_analyzer_reports_good_fixture_signals(tmp_path: Path) -> None:
     report = analyze_repo(_copy_fixture(tmp_path, "fx-good-app"), deadline_s=60)
 
-    assert report["inventoryVersion"] == "inventory-1.0.0"
+    assert report["inventoryVersion"] == "inventory-1.1.0"
     assert report["detectorStatuses"] == {
         "schema_scan": "completed",
         "form_scan": "completed",
         "mechanism_scan": "completed",
         "artefact_scan": "completed",
+        "sdk_init_scan": "completed",
+        "cookie_scan": "completed",
+        "cmp_scan": "completed",
     }
     tokens = {signal["token"] for signal in report["signals"]}
     assert {

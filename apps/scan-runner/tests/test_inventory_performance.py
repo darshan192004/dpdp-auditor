@@ -64,7 +64,7 @@ def test_inventory_analyzer_finishes_100mb_repo_inside_budget(tmp_path: Path) ->
     elapsed = time.perf_counter() - started
 
     assert elapsed <= INVENTORY_BUDGET_SECONDS
-    assert report["inventoryVersion"] == "inventory-1.0.0"
+    assert report["inventoryVersion"] == "inventory-1.1.0"
     assert set(report["detectorStatuses"].values()) <= {"completed", "skipped"}
     assert CANARY not in json.dumps(report, sort_keys=True)
     assert enforce_inventory_budget(elapsed, elapsed + 30.0) == "within_budget"
