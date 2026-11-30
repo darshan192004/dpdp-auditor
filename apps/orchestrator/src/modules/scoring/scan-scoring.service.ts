@@ -659,7 +659,11 @@ function inventoryFromFacts(value: unknown): InventoryReportLike | undefined {
     return undefined;
   }
   const report = inventory as Partial<InventoryReportLike>;
-  if (report.inventoryVersion !== 'inventory-1.0.0') return undefined;
+  if (
+    report.inventoryVersion !== 'inventory-1.0.0' &&
+    report.inventoryVersion !== 'inventory-1.1.0'
+  )
+    return undefined;
   return report as InventoryReportLike;
 }
 

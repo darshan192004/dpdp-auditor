@@ -4,6 +4,8 @@ import { readinessConfidenceSchema } from './readiness';
 
 export const DPDPA_PACK_V2_VERSION = 'dpdpa-2026.11.0';
 export const INVENTORY_V1_VERSION = 'inventory-1.0.0';
+export const INVENTORY_V1_1_VERSION = 'inventory-1.1.0';
+export const INVENTORY_VERSIONS = [INVENTORY_V1_VERSION, INVENTORY_V1_1_VERSION] as const;
 
 export const SECTION_REF_PATTERN = /^\d+(?:\(\d+\))?$/;
 export const LEGAL_REF_PATTERN =

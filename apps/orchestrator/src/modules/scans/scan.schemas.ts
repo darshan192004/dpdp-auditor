@@ -1,5 +1,5 @@
 import {
-  INVENTORY_V1_VERSION,
+  INVENTORY_VERSIONS,
   detectorStatusSchema,
   inventoryFactSchema,
   inventorySignalSchema,
@@ -141,7 +141,7 @@ export const repoFactsSchema = z.strictObject({
 
 /** Phase C: the runner's bounded inventory report travels with completion. */
 export const inventoryReportSchema = z.strictObject({
-  inventoryVersion: z.literal(INVENTORY_V1_VERSION),
+  inventoryVersion: z.enum(INVENTORY_VERSIONS),
   facts: z.array(inventoryFactSchema).max(12),
   signals: z.array(inventorySignalSchema).max(2000),
   detectorStatuses: z.record(z.string().min(1).max(64), detectorStatusSchema),

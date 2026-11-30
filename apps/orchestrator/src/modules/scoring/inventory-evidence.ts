@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-import type { DetectorStatus } from '@dpdpa/contracts';
+import { INVENTORY_VERSIONS, type DetectorStatus } from '@dpdpa/contracts';
 import type { InventoryRule } from '../rule-pack/rule-pack.loader.js';
 import type { ControlEvidence } from './control-evaluator.js';
 
@@ -32,10 +32,12 @@ export interface InventoryEvidenceInput {
   detectorStatuses: Readonly<Record<string, DetectorStatus>>;
 }
 
+const SUPPORTED_INVENTORY_VERSIONS = new Set<string>(INVENTORY_VERSIONS);
+
 /** Turns bounded inventory signals into evidence references, never source text. */
 export function inventoryEvidence(input: InventoryEvidenceInput): ControlEvidence[] {
   const report = input.report;
-  if (report === undefined || report.inventoryVersion !== 'inventory-1.0.0') return [];
+  if (report === undefined || !SUPPORTED_INVENTORY_VERSIONS.has(report.inventoryVersion)) return [];
 
   const signals = dedupeSignals([
     ...report.signals,
