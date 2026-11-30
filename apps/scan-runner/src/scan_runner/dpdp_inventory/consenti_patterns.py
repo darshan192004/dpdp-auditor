@@ -413,10 +413,14 @@ def _glob_to_regex(value: str) -> str:
 def combined_pattern(
     patterns: tuple[tuple[str, str], ...],
 ) -> tuple[re.Pattern[str], tuple[str, ...]]:
-    """Compile a pinned pattern table once; named groups map back to slugs."""
+    """Compile a pinned pattern table once; named groups map back to slugs.
+
+    Longer patterns are ordered first so a specific entry wins an overlapping match.
+    """
+    ordered = sorted(patterns, key=lambda pair: len(pair[1]), reverse=True)
     slugs: list[str] = []
     parts: list[str] = []
-    for index, (slug, value) in enumerate(patterns):
+    for index, (slug, value) in enumerate(ordered):
         slugs.append(slug)
         parts.append(f"(?P<p{index}>{_glob_to_regex(value)})")
     return re.compile("|".join(parts), re.IGNORECASE), tuple(slugs)
