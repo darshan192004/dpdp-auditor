@@ -247,7 +247,7 @@ Small to medium, depending on the number of affected paths.
 
 ### References
 
-DPDPA Section 6
+DPDPA Section 6, DPDP Rules 4
 
 ### Framework snippets
 
@@ -580,7 +580,7 @@ Small to medium, depending on the number of affected paths.
 
 ### References
 
-DPDPA Section 6
+DPDPA Section 6, DPDP Rules 4
 
 ### Framework snippets
 
@@ -1875,88 +1875,6 @@ Small to medium, depending on the number of affected paths.
 ### References
 
 DPDPA Section 16
-
-### Framework snippets
-
-Use the same change in the matching framework path listed in `ecosystem_patterns/web.yaml`.
-
-## gate-web-forms-on-consent
-
-### Summary
-
-Personal-data forms have a recorded consent gate.
-
-### Why it matters
-
-This control is part of the readiness assessment for DPDPA Section 6.
-
-### Steps
-
-1. Locate the evidence referenced by DPDPA-6-CONSENTGATE-01.
-2. Apply the change shown below.
-3. Re-run the scan and confirm the cited gap is gone.
-
-### Code example
-
-```ts
-if (!consent.granted('{{PURPOSE}}')) return;
-```
-
-### Verification
-
-Confirm the changed path appears in the next scan with a recorded safeguard or no cited gap.
-
-### Effort
-
-Small to medium, depending on the number of affected paths.
-
-### Owner
-{{SERVICE_OWNER}}
-
-### References
-
-DPDPA Section 6, DPDP Rules 4
-
-### Framework snippets
-
-Use the same change in the matching framework path listed in `ecosystem_patterns/web.yaml`.
-
-## add-form-purpose
-
-### Summary
-
-Collection forms state a purpose.
-
-### Why it matters
-
-This control is part of the readiness assessment for DPDPA Section 6.
-
-### Steps
-
-1. Locate the evidence referenced by DPDPA-6-FORMPURPOSE-01.
-2. Apply the change shown below.
-3. Re-run the scan and confirm the cited gap is gone.
-
-### Code example
-
-```html
-<p>Purpose: {{PURPOSE}}</p>
-```
-
-### Verification
-
-Confirm the changed path appears in the next scan with a recorded safeguard or no cited gap.
-
-### Effort
-
-Small to medium, depending on the number of affected paths.
-
-### Owner
-{{SERVICE_OWNER}}
-
-### References
-
-DPDPA Section 6, DPDP Rules 4
 
 ### Framework snippets
 

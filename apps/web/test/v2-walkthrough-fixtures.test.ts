@@ -54,7 +54,7 @@ describe('synthetic v2 walkthrough fixtures', () => {
 
   it('lists the attested control in the fix plan', () => {
     const plan = fixtureFixPlan(V2_SCAN_ID);
-    expect(plan.steps.map((step) => step.controlCode)).toContain('DPDPA-6-CONSENTGATE-01');
+    expect(plan.steps.map((step) => step.controlCode)).toContain('DPDPA-6-CONSENT-GATE-01');
     assertSynthetic(plan);
   });
 
