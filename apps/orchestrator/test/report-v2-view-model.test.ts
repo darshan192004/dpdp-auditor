@@ -139,6 +139,20 @@ describe('report v2 view model', () => {
     ]);
   });
 
+  it('formats evidence coverage as a percentage and counts failed or partial as gaps', () => {
+    const defaults = input();
+    const model = buildReportV2ViewModel({
+      ...defaults,
+      base: {
+        ...defaults.base,
+        scan: { ...defaults.base.scan, evidenceCoverage: 0.283 },
+      },
+    });
+    const rows = model.sections.find((section) => section.id === 'executive_summary')?.rows;
+    expect(rows).toContainEqual({ section: 'evidence coverage', remedy: '28.3%' });
+    expect(rows).toContainEqual({ section: 'open gaps', remedy: '1 (failed or partial)' });
+  });
+
   it('keeps attestations out of evidence and lists unknowns prominently', () => {
     const model = buildReportV2ViewModel(input());
     const evidence = model.sections.find((section) => section.id === 'evidence_of_safeguards');
