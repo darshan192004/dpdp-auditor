@@ -344,7 +344,8 @@ Rules:
 - `lineStart`/`lineEnd` must be positive and ordered; invalid values are dropped, not clamped silently.
 - `message` is scanner-provided and truncated to 2,000 characters; HTML is stripped.
 - `evidenceHash` is computed in the runner with a per-scan salt; the salt is discarded.
-- `context` is allowlisted per scanner and never contains arbitrary key/value dumps.
+- `evidenceRedacted` is omitted by secret scanners (`gitleaks`); the orchestrator rejects it for them.
+- `context` is an allowlist of bounded strings: `framework`, `language`, `resourceType`, `resourceName`, `rationale`, `remediation`. It never contains arbitrary key/value dumps, nested objects, or source text.
 
 ### 7.2 Mapping resolution
 

@@ -701,7 +701,11 @@ describe('ScansService.recordFindings', () => {
 
     const tooBig = {
       ...BATCH,
-      findings: [{ ...BATCH.findings[0]!, context: { blob: 'x'.repeat(1024 * 1024) } }],
+      findings: Array.from({ length: 300 }, (_, index) => ({
+        ...BATCH.findings[0]!,
+        fingerprint: `fpt_big_${index}`,
+        message: 'x'.repeat(4096),
+      })),
     };
     await expect(service.recordFindings(ORG_ID, SCAN_ID, tooBig)).rejects.toMatchObject({
       code: 'PAYLOAD_TOO_LARGE',
