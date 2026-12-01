@@ -21,6 +21,7 @@ import { RepositoriesRepository } from '../repos/repositories.repository.js';
 import { inventoryStatusFor } from './inventory-status.js';
 import { defaultScoreDisplayAllowed } from '../scoring/beta-gate.js';
 import { factsFrom } from '../scoring/applicability.js';
+import { countOpenGaps } from '../scoring/control-evaluator.js';
 import { dedupeSignals } from '../scoring/inventory-evidence.js';
 import { isScoringV2 } from '../scoring/scoring.engine.js';
 import { ScanScoringService } from '../scoring/scan-scoring.service.js';
@@ -683,14 +684,13 @@ function toAssessment(scan: ScanWithRepository): AssessmentSummary | null {
   if (!isScoringV2(scan.scoringVersion)) return null;
 
   const verdictCounts = jsonObject(scan.verdictCounts);
-  const failCount = verdictCounts.FAIL;
   const reason = scan.gradeWithheldReason;
   const displayAllowed = defaultScoreDisplayAllowed();
 
   return {
     score: displayAllowed && scan.score !== null ? Number(scan.score) : null,
     evidenceCoverage: scan.evidenceCoverage === null ? null : Number(scan.evidenceCoverage),
-    openGaps: typeof failCount === 'number' && Number.isFinite(failCount) ? failCount : 0,
+    openGaps: countOpenGaps(verdictCounts),
     verdictCounts: verdictCounts as AssessmentSummary['verdictCounts'],
     unknownControls: Array.isArray(scan.unknownControls)
       ? scan.unknownControls.filter((code): code is string => typeof code === 'string')

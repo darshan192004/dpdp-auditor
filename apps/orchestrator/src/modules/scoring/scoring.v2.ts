@@ -8,7 +8,7 @@ import {
   type ScoreResult,
   type SectionResult,
 } from './scoring.engine.js';
-import type { ControlResultLike } from './control-evaluator.js';
+import { countOpenGaps, type ControlResultLike } from './control-evaluator.js';
 
 export interface SectionResultV2 extends SectionResult {
   evidenceCoverage: number | null;
@@ -212,7 +212,7 @@ export function scoreScanV2(input: ScoreInputV2): ScoreResultV2 {
     unknownControls: input.results
       .filter((result) => result.verdict === 'UNKNOWN')
       .map((result) => result.controlCode),
-    openGaps: verdictCounts.FAIL,
+    openGaps: countOpenGaps(verdictCounts),
     gradeWithheldReason,
   };
 }

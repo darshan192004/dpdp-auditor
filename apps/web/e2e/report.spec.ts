@@ -14,6 +14,9 @@ test.describe('Report preview', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('DPDPA Audit Report');
     await expect(page.locator('body')).toContainText(SCAN_ID);
     await expect(page.locator('body')).toContainText(`PDF export for scan ${SCAN_ID}`);
+    await expect(page.getByRole('heading', { name: 'Executive readiness summary' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Gaps grouped by section' })).toBeVisible();
+    await expect(page.getByText('open gaps')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Export PDF' })).toBeEnabled();
   });
 
