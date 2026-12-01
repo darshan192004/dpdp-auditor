@@ -15,6 +15,7 @@ const files = [
   'app/pages/app/readiness/fix-plan.vue',
   'app/pages/app/readiness/attestations.vue',
   'app/pages/app/readiness/exports.vue',
+  'app/pages/report/[reportId].vue',
   'server/api/v1/scan/[scanId]/export/sarif.get.ts',
   'server/api/v1/scan/[scanId]/export/markdown.get.ts',
   'server/utils/fixtures/attestations.ts',

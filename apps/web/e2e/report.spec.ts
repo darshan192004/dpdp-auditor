@@ -20,6 +20,16 @@ test.describe('Report preview', () => {
     await expect(page.getByRole('button', { name: 'Export PDF' })).toBeEnabled();
   });
 
+  test('renders readiness-only wording, not a compliance verdict', async ({ page }) => {
+    await page.goto(`/report/${REPORT_ID}`);
+
+    const text = (await page.locator('body').innerText()).toLowerCase();
+    for (const phrase of ['compliant', 'non-compliant', 'violation of the act', 'certified']) {
+      expect(text, `forbidden phrase: ${phrase}`).not.toContain(phrase);
+    }
+    await expect(page.getByText(/not legal advice/i).first()).toBeVisible();
+  });
+
   test('uses the print layout without console chrome', async ({ page }) => {
     await page.goto(`/report/${REPORT_ID}`);
 
