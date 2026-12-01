@@ -153,7 +153,7 @@ function toMissingFinding(rule: InventoryRule): ControlEvidence {
   };
 }
 
-function dedupeSignals(signals: readonly InventorySignalLike[]): InventorySignalLike[] {
+export function dedupeSignals<T extends InventorySignalLike>(signals: readonly T[]): T[] {
   const seen = new Set<string>();
   return signals.filter((signal) => {
     const key = `${signal.detector}|${signal.path}|${signal.line ?? ''}|${signal.token}`;
