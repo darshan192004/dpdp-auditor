@@ -156,4 +156,32 @@ describe('ReportV2Service', () => {
     expect(methodology?.text).toContain('secret-detector-v1');
     expect(result.sections.find((s) => s.id === 'executive_summary')?.table).toHaveLength(1);
   });
+
+  it('reads legacy per-fact signals when the stored flat list is empty', async () => {
+    const signal = {
+      detector: 'email_address',
+      kind: 'identifier',
+      path: 'src/api/user.ts',
+      line: 12,
+      token: 'email_address',
+    };
+    const { service } = make({
+      inventoryVersion: 'inventory-1.0.0',
+      inventoryStatus: 'completed',
+      facts: {
+        inventory: {
+          signals: [],
+          facts: [
+            { key: 'form_scan', detectedAt: '2026-11-27T00:00:00Z', signals: [signal] },
+            { key: 'form_scan', detectedAt: '2026-11-27T00:00:00Z', signals: [signal] },
+          ],
+        },
+      },
+    });
+
+    const result = await service.viewModel(ORG_ID, REPORT_ID);
+
+    const inventory = result.sections.find((s) => s.id === 'data_inventory_summary');
+    expect(inventory?.text).toContain('1 bounded signals at inventory-1.0.0');
+  });
 });

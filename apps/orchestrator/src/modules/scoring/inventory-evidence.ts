@@ -163,6 +163,20 @@ export function dedupeSignals<T extends InventorySignalLike>(signals: readonly T
   });
 }
 
+/**
+ * Stored inventory signals, bounded to the flat-list cap. Scans completed
+ * before the completion path flattened per-fact signals keep them only under
+ * `facts[].signals`, so read models fall back to that shape.
+ */
+export function storedInventorySignals<T extends InventorySignalLike>(
+  inventory: { signals?: readonly T[]; facts?: readonly { signals?: readonly T[] }[] } | undefined,
+): T[] {
+  const raw = inventory?.signals?.length
+    ? inventory.signals
+    : (inventory?.facts ?? []).flatMap((fact) => fact.signals ?? []);
+  return dedupeSignals(raw).slice(0, 2000);
+}
+
 function fingerprint(finding: ControlEvidence): string {
   return finding.fingerprint ?? finding.evidenceHash ?? '';
 }
