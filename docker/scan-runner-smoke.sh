@@ -27,4 +27,6 @@ expect_version semgrep 1.95.0 semgrep --version
 expect_version checkov 3.2.0 checkov --version
 expect_version gitleaks 8.21.0 gitleaks version
 command -v run-scan >/dev/null
+test -d /home/scanner/.cache
+test -w /home/scanner/.cache
 echo "scan runner image ok"

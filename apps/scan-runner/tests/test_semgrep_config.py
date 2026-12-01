@@ -6,6 +6,7 @@ flag CI/Docker files and never map to a DPDPA control (the PDF coverage bug).
 
 from __future__ import annotations
 
+import re
 import subprocess
 from pathlib import Path
 from unittest.mock import patch
@@ -54,3 +55,17 @@ def test_image_replaces_the_default_semgrepignore() -> None:
     ]
     assert "tests/" not in patterns
     assert "test/" not in patterns
+
+
+def test_image_provides_writable_cache_home() -> None:
+    """The orchestrator sets HOME=/home/scanner/.cache for every runner.
+
+    Kubernetes mounts a cache volume there, but local Docker does not. Without
+    the directory in the image Semgrep exits before scanning any source file.
+    """
+    dockerfile = (REPO_ROOT / "docker" / "scan-runner.Dockerfile").read_text()
+    assert re.search(r"mkdir -p[^\n]*/home/scanner/\.cache", dockerfile)
+    assert re.search(r"chown -R 10001:10001[^\n]*/home/scanner", dockerfile)
+
+    smoke = (REPO_ROOT / "docker" / "scan-runner-smoke.sh").read_text()
+    assert "test -w /home/scanner/.cache" in smoke

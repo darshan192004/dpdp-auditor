@@ -52,10 +52,13 @@ RUN chmod 0755 /usr/local/bin/smoke-scan-runner
 
 # The orchestrator mounts its ephemeral repo at /workspace and the runner
 # deletes it on every exit path. Use a fixed non-root UID for admission policy.
+# The orchestrator sets HOME=/home/scanner/.cache so scanners write to the
+# Kubernetes cache volume; local Docker has no such mount, so the image must
+# ship that directory as a writable fallback.
 RUN groupadd --gid 10001 runner \
  && useradd --uid 10001 --gid 10001 --home-dir /home/runner --shell /usr/sbin/nologin runner \
- && mkdir -p /workspace /home/runner \
- && chown -R 10001:10001 /workspace /home/runner
+ && mkdir -p /workspace /home/runner /home/scanner/.cache \
+ && chown -R 10001:10001 /workspace /home/runner /home/scanner
 
 USER 10001:10001
 WORKDIR /workspace
