@@ -91,7 +91,6 @@ export function fixtureReportViewModel(scan: ScanDetail) {
       },
       timestamps: scan.timestamps,
     },
-    topFindings: [],
     methodology: {
       scoringVersion: 'scoring-2.0.0',
       rulePackVersion: scan.rulePackVersion,
@@ -109,8 +108,8 @@ export function fixtureReportViewModel(scan: ScanDetail) {
             section: 'score',
             remedy: scan.score === null ? 'Not assessed' : scan.score.toFixed(1),
           },
-          { section: 'evidence coverage', remedy: '0' },
-          { section: 'open gaps', remedy: '1' },
+          { section: 'evidence coverage', remedy: '0.0%' },
+          { section: 'open gaps', remedy: '1 (failed or partial)' },
         ],
         table: [
           {

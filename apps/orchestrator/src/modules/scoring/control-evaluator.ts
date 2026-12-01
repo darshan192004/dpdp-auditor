@@ -108,6 +108,21 @@ export function buildDetectorStatuses(
   return statuses;
 }
 
+/**
+ * Verdicts that mean the evidence shows an open gap. PARTIAL carries weaker
+ * (inferred) evidence but is still a gap the readiness views must surface.
+ */
+const OPEN_GAP_VERDICTS = ['FAIL', 'PARTIAL', 'ATTESTED_FAIL'] as const;
+
+export function countOpenGaps(
+  counts: Partial<Record<ControlResultLike['verdict'], unknown>>,
+): number {
+  return OPEN_GAP_VERDICTS.reduce((total, verdict) => {
+    const value = counts[verdict];
+    return total + (typeof value === 'number' && Number.isFinite(value) ? value : 0);
+  }, 0);
+}
+
 export function evaluateControls(input: ControlEvaluatorInput): ControlEvaluation {
   const results = input.controls.map((control) => evaluateOne(control, input));
   const byControl = new Map(results.map((result) => [result.controlCode, result]));
@@ -130,7 +145,7 @@ export function evaluateControls(input: ControlEvaluatorInput): ControlEvaluatio
     unknownControls: results
       .filter((result) => result.verdict === 'UNKNOWN')
       .map((result) => result.controlCode),
-    openGaps: results.filter((result) => result.verdict === 'FAIL').length,
+    openGaps: countOpenGaps(verdictCounts),
   };
 }
 
