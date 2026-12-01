@@ -14,17 +14,17 @@ export class InternalReadinessController {
   constructor(private readonly readiness: ReadinessReadService) {}
 
   @Get(':scanId/inventory')
-  inventory(@Headers('x-org-id') org: string | undefined, @Param('scanId') scanId: string) {
-    return { data: this.readiness.inventory(orgIdFrom(org), scanId) };
+  async inventory(@Headers('x-org-id') org: string | undefined, @Param('scanId') scanId: string) {
+    return { data: await this.readiness.inventory(orgIdFrom(org), scanId) };
   }
 
   @Get(':scanId/gaps')
-  gaps(@Headers('x-org-id') org: string | undefined, @Param('scanId') scanId: string) {
-    return { data: this.readiness.gaps(orgIdFrom(org), scanId) };
+  async gaps(@Headers('x-org-id') org: string | undefined, @Param('scanId') scanId: string) {
+    return { data: await this.readiness.gaps(orgIdFrom(org), scanId) };
   }
 
   @Get(':scanId/fix-plan')
-  fixPlan(@Headers('x-org-id') org: string | undefined, @Param('scanId') scanId: string) {
-    return { data: this.readiness.fixPlan(orgIdFrom(org), scanId) };
+  async fixPlan(@Headers('x-org-id') org: string | undefined, @Param('scanId') scanId: string) {
+    return { data: await this.readiness.fixPlan(orgIdFrom(org), scanId) };
   }
 }
