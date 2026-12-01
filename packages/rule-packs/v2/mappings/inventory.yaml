@@ -54,15 +54,15 @@ mappings:
     confidence: direct
     rationale: Bounded artefact presence is determinable from repository paths.
   - detector: form_scan
-    control: DPDPA-6-CONSENTGATE-01
+    control: DPDPA-6-CONSENT-GATE-01
     confidence: direct
     rationale: Form source can expose an allowlisted consent-gate token.
   - detector: mechanism_scan
-    control: DPDPA-6-CONSENTGATE-01
+    control: DPDPA-6-CONSENT-GATE-01
     confidence: direct
     rationale: Mechanism source can corroborate an allowlisted consent-gate token.
   - detector: form_scan
-    control: DPDPA-6-FORMPURPOSE-01
+    control: DPDPA-6-FORM-PURPOSE-01
     confidence: direct
     rationale: Form source can expose an allowlisted purpose statement.
   - detector: schema_scan

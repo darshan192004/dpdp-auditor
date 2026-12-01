@@ -18,8 +18,8 @@ const readYaml = (name) => YAML.parse(readFileSync(join(root, name), 'utf8'));
 
 const EXPECTED_CODES = [
   'DPDPA-5-NOTICE-01',
-  'DPDPA-6-CONSENTGATE-01',
-  'DPDPA-6-FORMPURPOSE-01',
+  'DPDPA-6-CONSENT-GATE-01',
+  'DPDPA-6-FORM-PURPOSE-01',
   'DPDPA-8.4-MON-01',
   'DPDPA-8.4-BACKUP-01',
 ];

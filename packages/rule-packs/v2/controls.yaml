@@ -127,12 +127,22 @@ controls:
       - id: absence.consent_gate
         detector: form_scan
         token: consent_gate
-        confidence: inferred
-    positiveRules: []
+        pathHint: app.js
+        confidence: direct
+    positiveRules:
+      - id: positive.consent_gate
+        detector: form_scan
+        token: consent_gate
+        confidence: direct
+      - id: positive.consent_gate_mechanism
+        detector: mechanism_scan
+        token: consent_gate_mechanism
+        confidence: direct
     partialCredit: false
     remediationKey: gate-web-forms-on-consent
     legalRefs:
       - DPDPA Section 6
+      - DPDP Rules 4
   - code: DPDPA-6-MIN-01
     section: '6'
     actRef: DPDPA Section 6
@@ -293,12 +303,18 @@ controls:
       - id: absence.purpose_statement
         detector: form_scan
         token: purpose_statement
-        confidence: inferred
-    positiveRules: []
+        pathHint: app.js
+        confidence: direct
+    positiveRules:
+      - id: positive.purpose_statement
+        detector: form_scan
+        token: purpose_statement
+        confidence: direct
     partialCredit: false
     remediationKey: add-form-purpose
     legalRefs:
       - DPDPA Section 6
+      - DPDP Rules 4
   - code: DPDPA-6-DSR-SOP-01
     section: '6'
     actRef: DPDPA Section 6
@@ -998,61 +1014,3 @@ controls:
     remediationKey: pin-india-region
     legalRefs:
       - DPDPA Section 16
-  - code: DPDPA-6-CONSENTGATE-01
-    section: '6'
-    actRef: DPDPA Section 6
-    ruleRef: gate-web-forms-on-consent
-    title: Personal-data forms have a recorded consent gate
-    severity: high
-    weight: 5
-    evidenceMode: absence
-    appliesWhen:
-      - stack: web
-    violationRules: []
-    absenceRules:
-      - id: absence.consent_gate
-        detector: form_scan
-        token: consent_gate
-        pathHint: app.js
-        confidence: direct
-    positiveRules:
-      - id: positive.consent_gate
-        detector: form_scan
-        token: consent_gate
-        confidence: direct
-      - id: positive.consent_gate_mechanism
-        detector: mechanism_scan
-        token: consent_gate_mechanism
-        confidence: direct
-    partialCredit: false
-    remediationKey: gate-web-forms-on-consent
-    legalRefs:
-      - DPDPA Section 6
-      - DPDP Rules 4
-  - code: DPDPA-6-FORMPURPOSE-01
-    section: '6'
-    actRef: DPDPA Section 6
-    ruleRef: add-form-purpose
-    title: Collection forms state a purpose
-    severity: medium
-    weight: 2
-    evidenceMode: absence
-    appliesWhen:
-      - stack: web
-    violationRules: []
-    absenceRules:
-      - id: absence.purpose_statement
-        detector: form_scan
-        token: purpose_statement
-        pathHint: app.js
-        confidence: direct
-    positiveRules:
-      - id: positive.purpose_statement
-        detector: form_scan
-        token: purpose_statement
-        confidence: direct
-    partialCredit: false
-    remediationKey: add-form-purpose
-    legalRefs:
-      - DPDPA Section 6
-      - DPDP Rules 4

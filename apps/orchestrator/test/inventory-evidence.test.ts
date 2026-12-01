@@ -16,7 +16,7 @@ const rules: InventoryRule[] = [
     pathHint: 'schema.py',
   },
   {
-    controlCode: 'DPDPA-6-CONSENTGATE-01',
+    controlCode: 'DPDPA-6-CONSENT-GATE-01',
     detector: 'form_scan',
     token: 'consent_gate',
     mode: 'positive',
@@ -51,7 +51,7 @@ describe('inventoryEvidence', () => {
 
     expect(evidence).toEqual([
       expect.objectContaining({
-        controlCode: 'DPDPA-6-CONSENTGATE-01',
+        controlCode: 'DPDPA-6-CONSENT-GATE-01',
         kind: 'positive',
         scanner: 'form_scan',
         scannerRuleId: 'consent_gate',
@@ -113,7 +113,7 @@ describe('inventoryEvidence', () => {
       confidence: 'inferred',
     },
     {
-      controlCode: 'DPDPA-6-CONSENTGATE-01',
+      controlCode: 'DPDPA-6-CONSENT-GATE-01',
       detector: 'form_scan',
       token: 'consent_gate',
       mode: 'absence',
@@ -147,7 +147,7 @@ describe('inventoryEvidence', () => {
     const cases: Array<[string, string, string]> = [
       ['sdk_init.google_analytics', 'sdk_init_scan', 'DPDPA-6-SDK-01'],
       ['cookie.google_analytics', 'cookie_scan', 'DPDPA-8.4-SESSION-01'],
-      ['cmp.consent_action', 'cmp_scan', 'DPDPA-6-CONSENTGATE-01'],
+      ['cmp.consent_action', 'cmp_scan', 'DPDPA-6-CONSENT-GATE-01'],
     ];
     for (const [token, detector, controlCode] of cases) {
       const evidence = inventoryEvidence({
@@ -166,7 +166,7 @@ describe('inventoryEvidence', () => {
   it('does not let new need tokens satisfy a positive rule', () => {
     const positiveCmpRules: InventoryRule[] = [
       {
-        controlCode: 'DPDPA-6-CONSENTGATE-01',
+        controlCode: 'DPDPA-6-CONSENT-GATE-01',
         detector: 'cmp_scan',
         token: 'consent_gate',
         mode: 'positive',
