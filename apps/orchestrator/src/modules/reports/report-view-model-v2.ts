@@ -67,6 +67,10 @@ export interface ReportV2Section {
  * evidence section, and unknown controls are kept in their own prominent
  * section rather than being collapsed into a pass.
  */
+function formatRatio(value: number | null | undefined): string {
+  return value === null || value === undefined ? 'Not assessed' : `${(value * 100).toFixed(1)}%`;
+}
+
 export function buildReportV2ViewModel(input: ReportV2Input) {
   const { base } = input;
   const gaps = input.controlResults.filter((row) =>
@@ -93,8 +97,8 @@ export function buildReportV2ViewModel(input: ReportV2Input) {
           section: 'score',
           remedy: base.scan.score === null ? 'Not assessed' : base.scan.score.toFixed(1),
         },
-        { section: 'evidence coverage', remedy: String(base.scan.evidenceCoverage ?? null) },
-        { section: 'open gaps', remedy: String(gaps.length) },
+        { section: 'evidence coverage', remedy: formatRatio(base.scan.evidenceCoverage) },
+        { section: 'open gaps', remedy: `${gaps.length} (failed or partial)` },
       ],
       table: [...input.commencement],
     },
