@@ -80,10 +80,19 @@ Controls use the code format `DPDPA-<section>-<domain segments>-<sequence>` (for
 | Code | Section | Title | Severity | Weight | Evidence strength | Scored |
 |---|---|---|---|---|---|---|
 | `DPDPA-5-NOTICE-01` | 5 | Privacy notice is present and linked at collection | medium | 2 | Advisory | yes |
-| `DPDPA-6-CONSENT-01` | 6 | Consent is captured before personal data processing | high | 5 | Inferred | yes |
+| `DPDPA-6-CONSENT-GATE-01` | 6 | Consent is captured before personal data processing | high | 5 | Inferred | yes |
+| `DPDPA-6-FORM-PURPOSE-01` | 6 | Consent form includes a stated processing purpose | high | 5 | Inferred | yes |
 | `DPDPA-6-MIN-01` | 6 | Only necessary personal data fields are collected | high | 4 | Inferred | yes |
 | `DPDPA-6-WD-01` | 6 | Consent withdrawal is implemented | medium | 3 | Inferred | yes |
 | `DPDPA-7-LAWFUL-01` | 7 | A lawful basis is recorded for processing | medium | 2 | Advisory | yes |
+| `DPDPA-6-THIRDPARTY-01` | 6 | Third-party SDKs transmit data outside the org | high | 4 | Inferred | yes |
+| `DPDPA-6-SDK-01` | 6 | SDK initialisation sends PII without consent | high | 4 | Inferred | yes |
+| `DPDPA-6-CMS-01` | 6 | Consent management service configuration is incomplete | medium | 3 | Inferred | yes |
+| `DPDPA-6-PII-LITERAL-01` | 6 | PII literals are present in source | medium | 3 | Inferred | yes |
+| `DPDPA-6-CONSENT-GATE-01` | 6 | Consent is captured before personal data processing | high | 5 | Inferred | yes |
+| `DPDPA-6-FORM-PURPOSE-01` | 6 | Consent form includes a stated processing purpose | high | 5 | Inferred | yes |
+| `DPDPA-6-MIN-01` | 6 | Only necessary personal data fields are collected | high | 4 | Inferred | yes |
+| `DPDPA-6-WD-01` | 6 | Consent withdrawal is implemented | medium | 3 | Inferred | yes |
 | `DPDPA-8.4-ENC-01` | 8(4) | Personal data is encrypted at rest | high | 5 | Direct | yes |
 | `DPDPA-8.4-TLS-01` | 8(4) | Personal data is encrypted in transit | high | 5 | Direct | yes |
 | `DPDPA-8.4-ACCESS-01` | 8(4) | Data stores and services are not publicly exposed | critical | 8 | Direct | yes |
