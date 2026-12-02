@@ -182,11 +182,17 @@ describe('createScanExecuteWorker', () => {
     expect(secretData).not.toHaveProperty('REPORTS_STORAGE_DIR');
   });
 
-  it('does not enqueue a Kubernetes watcher when the Docker driver is selected', async () => {
+  it('enqueues a Docker watcher with a lost-callback deadline', async () => {
     const queues = fakeQueues();
     const scans = fakeScansRepository();
-    createScanExecuteWorker({ ...ENV, RUNNER_DRIVER: 'docker' }, fakeExecutor(), queues, scans);
+    createScanExecuteWorker(
+      { ...ENV, RUNNER_DRIVER: 'docker', DOCKER_WATCH_DEADLINE_MS: 60_000 },
+      fakeExecutor(),
+      queues,
+      scans,
+    );
     const worker = lastWorker();
+    const before = Date.now();
 
     await worker.processor({
       data: {
@@ -198,7 +204,18 @@ describe('createScanExecuteWorker', () => {
       },
     } as never);
 
-    expect(queues.enqueue).not.toHaveBeenCalled();
+    const [queue, jobName, data] = queues.enqueue.mock.calls[0]!;
+    expect(queue).toBe('scan.execute.watcher');
+    expect(jobName).toBe('watch');
+    expect(data).toMatchObject({
+      scanId: 's1',
+      orgId: 'o1',
+      jobName: 'scan-s1',
+      secretName: 'scan-s1',
+    });
+    const deadline = Date.parse((data as { deadlineAt: string }).deadlineAt);
+    expect(deadline).toBeGreaterThanOrEqual(before + 60_000 - 1_000);
+    expect(deadline).toBeLessThanOrEqual(Date.now() + 60_000 + 1_000);
     expect(scans.setJobInfo).toHaveBeenCalledWith('s1', 'scan-s1', 'scan-s1');
   });
 

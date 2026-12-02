@@ -75,6 +75,10 @@ export const envSchema = z
     TIMEOUT_SEMGREP: optionalNumber(z.coerce.number().int().positive()),
     TIMEOUT_CHECKOV: optionalNumber(z.coerce.number().int().positive()),
     TIMEOUT_GITLEAKS: optionalNumber(z.coerce.number().int().positive()),
+    // Local Docker driver: bound how long the watcher waits for a runner
+    // outcome before failing the scan visibly (INCOMPLETE_RESULTS).
+    DOCKER_WATCH_DEADLINE_MS: optionalNumber(z.coerce.number().int().positive()),
+    DOCKER_CALLBACK_GRACE_MS: optionalNumber(z.coerce.number().int().positive()),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;
