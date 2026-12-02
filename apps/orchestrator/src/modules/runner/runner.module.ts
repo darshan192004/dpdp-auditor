@@ -2,6 +2,7 @@ import { Module, type Provider } from '@nestjs/common';
 import { ENV, type Env } from '../../config/env.js';
 import { ScansModule } from '../scans/scans.module.js';
 import { DockerRunner } from './docker-driver.js';
+import { DockerJobWatcher } from './docker-job-watcher.js';
 import { DockerScanExecutor } from './docker-scan-executor.js';
 import { JobWatcherService } from './job-watcher.js';
 import { K8sClient } from './k8s-client.js';
@@ -36,6 +37,7 @@ const RUNNER_PROVIDERS: Provider[] = [
   },
   ScanExecuteRunner,
   JobWatcherService,
+  DockerJobWatcher,
   ScanExecuteWatcherRunner,
 ];
 

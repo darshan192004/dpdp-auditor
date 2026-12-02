@@ -3,6 +3,7 @@ import type { Env } from '../src/config/env.js';
 
 const mockCreateContainer = vi.fn();
 const mockGetContainer = vi.fn();
+const mockInspect = vi.fn();
 const mockDockerConstructor = vi.fn();
 
 vi.mock('dockerode', () => {
@@ -17,6 +18,7 @@ vi.mock('dockerode', () => {
     getContainer = mockGetContainer.mockReturnValue({
       stop: vi.fn().mockResolvedValue(undefined),
       remove: vi.fn().mockResolvedValue(undefined),
+      inspect: mockInspect,
     });
   }
   return { default: Docker };
@@ -39,6 +41,7 @@ const ENV: Env = {
 
 afterEach(() => {
   vi.clearAllMocks();
+  mockInspect.mockReset();
 });
 
 it('uses the configured Docker socket or Windows named pipe', () => {
@@ -65,5 +68,39 @@ describe('DockerRunner', () => {
     await runner.stop('s1');
 
     expect(mockGetContainer).toHaveBeenCalledWith('scan-s1');
+  });
+
+  it('reports a running container as active', async () => {
+    mockInspect.mockResolvedValueOnce({ State: { Running: true, ExitCode: 0 } });
+    const runner = new DockerRunner(ENV);
+
+    await expect(runner.inspect('container-1')).resolves.toEqual({ state: 'active' });
+    expect(mockGetContainer).toHaveBeenCalledWith('container-1');
+  });
+
+  it('reports an exited container with its exit code', async () => {
+    mockInspect.mockResolvedValueOnce({ State: { Running: false, ExitCode: 3 } });
+    const runner = new DockerRunner(ENV);
+
+    await expect(runner.inspect('container-1')).resolves.toEqual({
+      state: 'exited',
+      exitCode: 3,
+    });
+  });
+
+  it('treats a missing container as not_found', async () => {
+    mockInspect.mockRejectedValueOnce(
+      Object.assign(new Error('no such container'), { statusCode: 404 }),
+    );
+    const runner = new DockerRunner(ENV);
+
+    await expect(runner.inspect('container-1')).resolves.toEqual({ state: 'not_found' });
+  });
+
+  it('rethrows unexpected inspect failures', async () => {
+    mockInspect.mockRejectedValueOnce(new Error('socket unavailable'));
+    const runner = new DockerRunner(ENV);
+
+    await expect(runner.inspect('container-1')).rejects.toThrow('socket unavailable');
   });
 });
