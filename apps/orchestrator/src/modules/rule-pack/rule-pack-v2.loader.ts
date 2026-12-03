@@ -110,6 +110,9 @@ export async function loadRulePackV2(
   const controls = controlsFile.controls.map(toControl);
   const mappings: Mapping[] = [];
   const inventoryRules: InventoryRule[] = [];
+  const inventoryDetectors = new Set(
+    detectors.filter((detector) => detector.module === 'inventory').map((detector) => detector.id),
+  );
   const seenMappings = new Set<string>();
 
   for (const file of mappingFiles) {
@@ -129,6 +132,17 @@ export async function loadRulePackV2(
     }
   }
   for (const control of controlsFile.controls) {
+    for (const rule of control.violationRules) {
+      if (!inventoryDetectors.has(rule.detector) || rule.provenance.token === undefined) continue;
+      inventoryRules.push({
+        controlCode: control.code,
+        detector: rule.detector,
+        token: rule.provenance.token,
+        mode: 'violation',
+        confidence: rule.confidence,
+        ...(rule.provenance.pathHint === undefined ? {} : { pathHint: rule.provenance.pathHint }),
+      });
+    }
     for (const rule of control.absenceRules) {
       inventoryRules.push({
         controlCode: control.code,

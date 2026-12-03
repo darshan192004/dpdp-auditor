@@ -1,13 +1,13 @@
 version: 1
 pack: dpdpa-2026.11.0
-generatedAt: '2026-12-01T06:10:11.500Z'
+generatedAt: '2026-12-03T05:18:55.596Z'
 files:
   - path: cmp_catalog.yaml
     sha256: 0e8b9137b9b161e30099b71067f450e2bfcfcfafededa2079c84569cf8b6b3fc
   - path: commencement.yaml
     sha256: d206ff77653341d8ffc49eaf2d3b8a20aed71f308a871b8eb9587b2501efa162
   - path: controls.yaml
-    sha256: b0f4b1a8d27e1f709174651dbca4d9b7562692b6779e33be0f629b86c4a59e91
+    sha256: acb27e6f8d5add6dfea57d400196ba7e129deef73dfebe61fd0f3bb44bd022cd
   - path: cookie_catalog.yaml
     sha256: 75e9388399117b72968d4736c6ebb40b118dd00b3081217c7659e3b23d54c5dc
   - path: detectors.yaml

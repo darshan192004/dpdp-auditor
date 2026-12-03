@@ -35,7 +35,7 @@ export interface InventoryRule {
   controlCode: string;
   detector: string;
   token: string;
-  mode: 'absence' | 'positive';
+  mode: 'absence' | 'positive' | 'violation';
   confidence: 'direct' | 'inferred' | 'advisory';
   pathHint?: string;
 }

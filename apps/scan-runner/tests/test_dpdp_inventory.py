@@ -64,9 +64,14 @@ def test_analyzer_reports_good_fixture_signals(tmp_path: Path) -> None:
         "form_scan": "completed",
         "mechanism_scan": "completed",
         "artefact_scan": "completed",
+        "dep_scan": "completed",
         "sdk_init_scan": "completed",
+        "region_scan": "completed",
+        "pii_literal_scan": "completed",
         "cookie_scan": "completed",
         "cmp_scan": "completed",
+        "header_scan": "completed",
+        "cms_scan": "completed",
     }
     tokens = {signal["token"] for signal in report["signals"]}
     assert {

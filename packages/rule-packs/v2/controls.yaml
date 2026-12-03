@@ -254,15 +254,17 @@ controls:
     title: CMS plugins handling personal data are reviewed
     severity: medium
     weight: 3
-    evidenceMode: absence
+    evidenceMode: violation
     appliesWhen:
       - stack: web
-    violationRules: []
-    absenceRules:
-      - id: absence.cms_pii_plugin
+    violationRules:
+      - id: violation.cms_pii_plugin
         detector: cms_scan
-        token: cms_pii_plugin
+        provenance:
+          search: dpdpa.v2.cms.pii-plugin
+          token: cms_pii_plugin
         confidence: inferred
+    absenceRules: []
     positiveRules: []
     partialCredit: false
     remediationKey: review-cms-plugins
@@ -275,14 +277,16 @@ controls:
     title: Personal-data literals are documented
     severity: medium
     weight: 2
-    evidenceMode: absence
+    evidenceMode: violation
     appliesWhen: []
-    violationRules: []
-    absenceRules:
-      - id: absence.pii_literal
+    violationRules:
+      - id: violation.pii_literal
         detector: pii_literal_scan
-        token: pii_literal
+        provenance:
+          search: dpdpa.v2.pii.literal
+          token: pii_literal
         confidence: inferred
+    absenceRules: []
     positiveRules: []
     partialCredit: false
     remediationKey: document-pii-literals
@@ -639,14 +643,16 @@ controls:
     title: Dependencies with known personal-data risk are pinned
     severity: medium
     weight: 3
-    evidenceMode: absence
+    evidenceMode: violation
     appliesWhen: []
-    violationRules: []
-    absenceRules:
-      - id: absence.vulnerable_dependency
+    violationRules:
+      - id: violation.vulnerable_dependency
         detector: dep_scan
-        token: vulnerable_dependency
+        provenance:
+          search: dpdpa.v2.dep.unpinned-risk
+          token: vulnerable_dependency
         confidence: inferred
+    absenceRules: []
     positiveRules: []
     partialCredit: false
     remediationKey: pin-dependency-versions

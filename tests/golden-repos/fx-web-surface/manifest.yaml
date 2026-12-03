@@ -1,0 +1,36 @@
+name: fx-web-surface
+languages:
+  - javascript
+scanners:
+  - semgrep
+  - checkov
+  - gitleaks
+expectedFindings: []
+expectedCoverage: full
+expectedVerdicts:
+  - controlCode: DPDPA-8.4-DEP-01
+    verdict: PARTIAL
+    reasonCode: weak_evidence
+  - controlCode: DPDPA-6-PII-LITERAL-01
+    verdict: PARTIAL
+    reasonCode: weak_evidence
+  - controlCode: DPDPA-6-CMS-01
+    verdict: PARTIAL
+    reasonCode: weak_evidence
+  - controlCode: DPDPA-8.4-TLS-01
+    verdict: PARTIAL
+    reasonCode: weak_positive_evidence
+  - controlCode: DPDPA-8.4-SESSION-01
+    verdict: PARTIAL
+    reasonCode: weak_positive_evidence
+  - controlCode: DPDPA-16-REGION-01
+    verdict: PARTIAL
+    reasonCode: weak_positive_evidence
+  - controlCode: DPDPA-8.4-ECOSYSTEM-01
+    verdict: PARTIAL
+    reasonCode: weak_positive_evidence
+  - controlCode: DPDPA-8.4-HEADER-01
+    verdict: UNKNOWN
+    reasonCode: no_determinable_evidence
+tolerances:
+  extraFindings: 0

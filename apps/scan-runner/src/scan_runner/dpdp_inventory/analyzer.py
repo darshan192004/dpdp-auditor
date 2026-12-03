@@ -9,9 +9,14 @@ from typing import Any
 
 from .artefact_scan import scan_artefacts
 from .cmp_scan import scan_cmp
+from .cms_scan import scan_cms
 from .cookie_scan import scan_cookie
+from .dep_scan import scan_dependencies
 from .form_scan import scan_form
+from .header_scan import scan_headers
 from .mechanism_scan import scan_mechanisms
+from .pii_literal_scan import scan_pii_literals
+from .region_scan import scan_region
 from .schema_scan import scan_schema
 from .sdk_init_scan import scan_sdk_init
 from .types import DETECTOR_STATUSES, MODULE_KEYS, ModuleResult, utc_now
@@ -22,9 +27,14 @@ _DETECTORS: tuple[tuple[str, Callable[[Path, float], ModuleResult]], ...] = (
     ("form_scan", scan_form),
     ("mechanism_scan", scan_mechanisms),
     ("artefact_scan", scan_artefacts),
+    ("dep_scan", scan_dependencies),
     ("sdk_init_scan", scan_sdk_init),
+    ("region_scan", scan_region),
+    ("pii_literal_scan", scan_pii_literals),
     ("cookie_scan", scan_cookie),
     ("cmp_scan", scan_cmp),
+    ("header_scan", scan_headers),
+    ("cms_scan", scan_cms),
 )
 
 

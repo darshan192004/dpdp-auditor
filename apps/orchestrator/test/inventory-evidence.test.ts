@@ -219,4 +219,200 @@ describe('inventoryEvidence', () => {
     ]);
     expect(evidence.some((item) => item.controlCode === 'DPDPA-8.4-BACKUP-01')).toBe(false);
   });
+
+  it('credits a present absence-mode safeguard as positive evidence', () => {
+    const absenceRules: InventoryRule[] = [
+      {
+        controlCode: 'DPDPA-8.4-SESSION-01',
+        detector: 'header_scan',
+        token: 'session_secure',
+        mode: 'absence',
+        confidence: 'inferred',
+      },
+    ];
+    const evidence = inventoryEvidence({
+      report: {
+        inventoryVersion: 'inventory-1.1.0',
+        facts: [],
+        signals: [
+          {
+            detector: 'header_scan',
+            kind: 'header',
+            path: 'server.js',
+            line: 2,
+            token: 'session_secure',
+          },
+        ],
+        detectorStatuses: { header_scan: 'completed' },
+      },
+      rules: absenceRules,
+      detectorStatuses: { header_scan: 'completed' },
+    });
+    expect(evidence).toEqual([
+      expect.objectContaining({
+        controlCode: 'DPDPA-8.4-SESSION-01',
+        kind: 'positive',
+        scanner: 'header_scan',
+      }),
+    ]);
+  });
+
+  it('does not double count a control that declares both absence and positive rules', () => {
+    const notices: InventoryRule[] = [
+      {
+        controlCode: 'DPDPA-5-NOTICE-01',
+        detector: 'artefact_scan',
+        token: 'privacy_notice',
+        mode: 'absence',
+        confidence: 'direct',
+      },
+      {
+        controlCode: 'DPDPA-5-NOTICE-01',
+        detector: 'artefact_scan',
+        token: 'privacy_notice',
+        mode: 'positive',
+        confidence: 'direct',
+      },
+    ];
+    const evidence = inventoryEvidence({
+      report: {
+        inventoryVersion: 'inventory-1.1.0',
+        facts: [],
+        signals: [
+          {
+            detector: 'artefact_scan',
+            kind: 'artefact',
+            path: 'privacy-notice.md',
+            line: null,
+            token: 'privacy_notice',
+          },
+        ],
+        detectorStatuses: { artefact_scan: 'completed' },
+      },
+      rules: notices,
+      detectorStatuses: { artefact_scan: 'completed' },
+    });
+    expect(evidence).toHaveLength(1);
+    expect(evidence[0]).toMatchObject({
+      controlCode: 'DPDPA-5-NOTICE-01',
+      kind: 'positive',
+    });
+  });
+
+  it('emits a violation finding when a violation-mode token is present', () => {
+    const violationRules: InventoryRule[] = [
+      {
+        controlCode: 'DPDPA-8.4-DEP-01',
+        detector: 'dep_scan',
+        token: 'vulnerable_dependency',
+        mode: 'violation',
+        confidence: 'inferred',
+      },
+    ];
+    const evidence = inventoryEvidence({
+      report: {
+        inventoryVersion: 'inventory-1.1.0',
+        facts: [],
+        signals: [
+          {
+            detector: 'dep_scan',
+            kind: 'dependency',
+            path: 'package.json',
+            line: null,
+            token: 'vulnerable_dependency',
+          },
+        ],
+        detectorStatuses: { dep_scan: 'completed' },
+      },
+      rules: violationRules,
+      detectorStatuses: { dep_scan: 'completed' },
+    });
+    expect(evidence).toEqual([
+      expect.objectContaining({
+        controlCode: 'DPDPA-8.4-DEP-01',
+        kind: 'violation',
+        scanner: 'dep_scan',
+        filePath: 'package.json',
+      }),
+    ]);
+  });
+
+  it('emits no evidence for a violation-mode token that is absent', () => {
+    const violationRules: InventoryRule[] = [
+      {
+        controlCode: 'DPDPA-8.4-DEP-01',
+        detector: 'dep_scan',
+        token: 'vulnerable_dependency',
+        mode: 'violation',
+        confidence: 'inferred',
+      },
+    ];
+    const evidence = inventoryEvidence({
+      report: {
+        inventoryVersion: 'inventory-1.1.0',
+        facts: [],
+        signals: [],
+        detectorStatuses: { dep_scan: 'completed' },
+      },
+      rules: violationRules,
+      detectorStatuses: { dep_scan: 'completed' },
+    });
+    expect(evidence).toEqual([]);
+  });
+
+  it('lets dependency needs activate header and region absence rules', () => {
+    const regionRules: InventoryRule[] = [
+      {
+        controlCode: 'DPDPA-8.4-SESSION-01',
+        detector: 'header_scan',
+        token: 'session_secure',
+        mode: 'absence',
+        confidence: 'inferred',
+      },
+      {
+        controlCode: 'DPDPA-16-REGION-01',
+        detector: 'region_scan',
+        token: 'ap-south-1',
+        mode: 'absence',
+        confidence: 'inferred',
+      },
+    ];
+    const evidence = inventoryEvidence({
+      report: {
+        inventoryVersion: 'inventory-1.1.0',
+        facts: [],
+        signals: [
+          {
+            detector: 'dep_scan',
+            kind: 'dependency',
+            path: 'package.json',
+            line: null,
+            token: 'dependency.web',
+          },
+          {
+            detector: 'dep_scan',
+            kind: 'dependency',
+            path: 'package.json',
+            line: null,
+            token: 'dependency.datastore',
+          },
+        ],
+        detectorStatuses: {
+          dep_scan: 'completed',
+          header_scan: 'completed',
+          region_scan: 'completed',
+        },
+      },
+      rules: regionRules,
+      detectorStatuses: {
+        dep_scan: 'completed',
+        header_scan: 'completed',
+        region_scan: 'completed',
+      },
+    });
+    expect(evidence.map((item) => item.controlCode).sort()).toEqual([
+      'DPDPA-16-REGION-01',
+      'DPDPA-8.4-SESSION-01',
+    ]);
+  });
 });

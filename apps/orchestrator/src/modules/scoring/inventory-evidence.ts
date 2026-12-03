@@ -38,6 +38,8 @@ const NEED_SCOPE: Record<string, ReadonlySet<string>> = {
   'sdk_init.': new Set(['sdk_init_scan']),
   'cookie.': new Set(['header_scan']),
   'cmp.': new Set(['form_scan']),
+  'dependency.web': new Set(['dep_scan', 'cms_scan', 'header_scan']),
+  'dependency.datastore': new Set(['dep_scan', 'region_scan']),
 };
 
 function isBaseNeedSignal(signal: InventorySignalLike): boolean {
@@ -91,7 +93,17 @@ export function inventoryEvidence(input: InventoryEvidenceInput): ControlEvidenc
     const matches = signals.filter(
       (signal) => signal.detector === rule.detector && signal.token === rule.token,
     );
+    if (rule.mode === 'violation' && matches.length > 0) {
+      evidence.push(toFinding(rule, matches[0]!, 'violation'));
+      continue;
+    }
     if (rule.mode === 'positive' && matches.length > 0) {
+      evidence.push(toFinding(rule, matches[0]!, 'positive'));
+      continue;
+    }
+    if (rule.mode === 'absence' && matches.length > 0) {
+      // A present safeguard is positive evidence; absence-mode rules only cite a
+      // gap when the signal is missing.
       evidence.push(toFinding(rule, matches[0]!, 'positive'));
       continue;
     }
@@ -105,13 +117,18 @@ export function inventoryEvidence(input: InventoryEvidenceInput): ControlEvidenc
       evidence.push(toMissingFinding(rule));
     }
   }
-  return evidence.sort((a, b) => fingerprint(a).localeCompare(fingerprint(b)));
+  const unique = new Map<string, ControlEvidence>();
+  for (const finding of evidence) {
+    const key = `${finding.controlCode}|${finding.kind}|${fingerprint(finding)}`;
+    if (!unique.has(key)) unique.set(key, finding);
+  }
+  return [...unique.values()].sort((a, b) => fingerprint(a).localeCompare(fingerprint(b)));
 }
 
 function toFinding(
   rule: InventoryRule,
   signal: InventorySignalLike,
-  kind: 'positive',
+  kind: 'positive' | 'violation',
 ): ControlEvidence {
   const digest = createHash('sha256')
     .update(`${rule.detector}|${signal.path}|${signal.line}|${signal.token}`)
