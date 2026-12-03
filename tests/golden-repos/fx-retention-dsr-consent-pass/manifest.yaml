@@ -1,0 +1,21 @@
+name: fx-retention-dsr-consent-pass
+languages:
+  - javascript
+scanners:
+  - semgrep
+  - checkov
+  - gitleaks
+expectedFindings: []
+expectedCoverage: full
+expectedVerdicts:
+  - controlCode: DPDPA-6-CONSENT-GATE-01
+    verdict: PASS
+    reasonCode: positive_evidence
+  - controlCode: DPDPA-6-DSR-SOP-01
+    verdict: PARTIAL
+    reasonCode: weak_positive_evidence
+  - controlCode: DPDPA-8.7-RET-01
+    verdict: PARTIAL
+    reasonCode: weak_positive_evidence
+tolerances:
+  extraFindings: 0

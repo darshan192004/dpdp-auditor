@@ -32,6 +32,26 @@ const INVENTORY_DETECTORS = [
   'cms_scan',
 ] as const;
 
+/**
+ * Minimum non-zero signals each detector must emit somewhere in the labeled
+ * corpus. A detector that only ever completes without emitting a token is
+ * untested, not covered.
+ */
+const DETECTOR_SIGNAL_FLOORS: Record<(typeof INVENTORY_DETECTORS)[number], number> = {
+  schema_scan: 1,
+  form_scan: 1,
+  mechanism_scan: 1,
+  artefact_scan: 1,
+  dep_scan: 1,
+  sdk_init_scan: 1,
+  region_scan: 1,
+  pii_literal_scan: 1,
+  cookie_scan: 1,
+  cmp_scan: 1,
+  header_scan: 1,
+  cms_scan: 1,
+};
+
 const ANALYZE_SCRIPT = `
 import json
 import sys
@@ -166,22 +186,21 @@ describe('inventory eval harness', () => {
 
     // Every declared inventory detector must run to completion at least once.
     const completed = new Set<string>();
-    const observedSignals = new Set<string>();
+    const observedSignalsCount = new Map<string, number>();
     for (const fixture of fixtures) {
       for (const [detector, status] of Object.entries(fixture.detectorStatuses)) {
         if (status === 'completed') completed.add(detector);
       }
-      for (const detector of Object.keys(fixture.signalCounts)) observedSignals.add(detector);
+      for (const [detector, count] of Object.entries(fixture.signalCounts)) {
+        observedSignalsCount.set(detector, (observedSignalsCount.get(detector) ?? 0) + count);
+      }
     }
     expect([...INVENTORY_DETECTORS].filter((detector) => !completed.has(detector))).toEqual([]);
-    for (const detector of [
-      'dep_scan',
-      'region_scan',
-      'pii_literal_scan',
-      'header_scan',
-      'cms_scan',
-    ]) {
-      expect(observedSignals.has(detector), `${detector} emitted no signals`).toBe(true);
+    for (const [detector, floor] of Object.entries(DETECTOR_SIGNAL_FLOORS)) {
+      expect(
+        observedSignalsCount.get(detector) ?? 0,
+        `${detector} emitted fewer than ${floor} signals across the labeled corpus`,
+      ).toBeGreaterThanOrEqual(floor);
     }
   });
 

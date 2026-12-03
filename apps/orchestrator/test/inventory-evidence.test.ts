@@ -120,6 +120,13 @@ describe('inventoryEvidence', () => {
       confidence: 'direct',
       pathHint: 'app.js',
     },
+    {
+      controlCode: 'DPDPA-13-GRIEVANCE-01',
+      detector: 'mechanism_scan',
+      token: 'grievance_form',
+      mode: 'absence',
+      confidence: 'inferred',
+    },
   ];
 
   function needReport(token: string, detector: string): InventoryReportLike {
@@ -161,6 +168,39 @@ describe('inventoryEvidence', () => {
       });
       expect(evidence.map((item) => item.controlCode)).toEqual([controlCode]);
     }
+  });
+
+  it('cites a missing grievance mechanism when a data-principal surface exists', () => {
+    const evidence = inventoryEvidence({
+      report: needReport('consent_gate', 'form_scan'),
+      rules: needRules,
+      detectorStatuses: {
+        sdk_init_scan: 'completed',
+        header_scan: 'completed',
+        form_scan: 'completed',
+        mechanism_scan: 'completed',
+      },
+    });
+    expect(new Set(evidence.map((item) => item.controlCode))).toEqual(
+      new Set(['DPDPA-6-CONSENT-GATE-01', 'DPDPA-13-GRIEVANCE-01']),
+    );
+    expect(evidence.find((item) => item.controlCode === 'DPDPA-13-GRIEVANCE-01')?.kind).toBe(
+      'missing_control',
+    );
+  });
+
+  it('does not cite a grievance gap when the mechanism scan did not complete', () => {
+    const evidence = inventoryEvidence({
+      report: needReport('consent_gate', 'form_scan'),
+      rules: needRules,
+      detectorStatuses: {
+        sdk_init_scan: 'completed',
+        header_scan: 'completed',
+        form_scan: 'completed',
+        mechanism_scan: 'failed',
+      },
+    });
+    expect(evidence.map((item) => item.controlCode)).not.toContain('DPDPA-13-GRIEVANCE-01');
   });
 
   it('does not let new need tokens satisfy a positive rule', () => {
