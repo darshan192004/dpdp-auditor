@@ -548,6 +548,43 @@ describe('ScanScoringService (P4-06, P4-10, P4-11)', () => {
     );
   });
 
+  it('scores a semgrep finding through the real v2 pack', async () => {
+    const harness = make(null, [
+      row({
+        scanner: 'semgrep',
+        scannerRuleId: 'dpdpa.v2.header.hsts-disabled',
+        scannerRuleVersion: '1.95.0',
+        severity: 'high',
+        filePath: 'src/server.ts',
+        fingerprint: 'fpt_hsts',
+      }),
+    ]);
+    harness.setPack(pack);
+    harness.flags.isEnabled.mockImplementation((flag: string) => flag === 'dpdpa_readiness_v2');
+
+    const scored = await harness.service.mapAndScore(
+      scan(),
+      FACTS,
+      { semgrep: 'completed', checkov: 'failed', gitleaks: 'failed' },
+      harness.tx as unknown as Prisma.TransactionClient,
+    );
+
+    expect(harness.updates[0]?.data).toMatchObject({
+      controlCode: 'DPDPA-8.4-HEADER-01',
+      fingerprint: 'fpt_hsts:DPDPA-8.4-HEADER-01',
+    });
+    expect(scored.findings).toMatchObject({ mapped: 1, unmapped: 0 });
+    expect(harness.tx.controlResult.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        create: expect.objectContaining({
+          controlCode: 'DPDPA-8.4-HEADER-01',
+          verdict: 'FAIL',
+          reasonCode: 'cited_gap',
+        }),
+      }),
+    );
+  });
+
   it('recomputes stale control results from triaged findings on scorePersisted', async () => {
     const harness = make(null, [
       row({

@@ -60,6 +60,28 @@ describe('loadRulePackV2', () => {
     expect(loaded.commencement.map((entry) => entry.provision)).toContain('DPDP Rules 4');
   });
 
+  it('wires external scanner rule ids to v2 controls', async () => {
+    const loaded = await loadRulePackV2(PACK_DIR);
+    const find = (scanner: string, ruleId: string) =>
+      loaded.mappings.find((m) => m.scanner === scanner && m.ruleId === ruleId);
+
+    expect(find('semgrep', 'dpdpa.python.no-consent-check')).toMatchObject({
+      controlCode: 'DPDPA-6-CONSENT-01',
+      scannerRuleVersion: '*',
+    });
+    expect(find('semgrep', 'dpdpa.v2.header.hsts-disabled')).toMatchObject({
+      controlCode: 'DPDPA-8.4-HEADER-01',
+      scannerRuleVersion: '*',
+    });
+    expect(find('checkov', 'CKV_AWS_19')).toMatchObject({ controlCode: 'DPDPA-8.4-ENC-01' });
+    expect(find('gitleaks', 'generic-api-key')).toMatchObject({
+      controlCode: 'DPDPA-8.4-SECRET-01',
+    });
+    for (const mapping of loaded.mappings) {
+      expect(loaded.controlsByCode.has(mapping.controlCode)).toBe(true);
+    }
+  });
+
   it('fails closed on checksum drift', async () => {
     const dir = join(await mkdtemp(join(tmpdir(), 'phase-e-loader-')), 'v2');
     created.push(dir);
