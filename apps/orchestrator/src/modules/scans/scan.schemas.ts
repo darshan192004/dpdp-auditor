@@ -1,5 +1,5 @@
 import {
-  INVENTORY_V1_VERSION,
+  INVENTORY_VERSIONS,
   detectorStatusSchema,
   inventoryFactSchema,
   inventorySignalSchema,
@@ -97,6 +97,23 @@ export const scanProgressSchema = z.strictObject({
 });
 export type ScanProgressInput = z.input<typeof scanProgressSchema>;
 
+/**
+ * rules.md §7.1: `context` is an allowlisted set of bounded scanner metadata,
+ * never an arbitrary key/value dump. Anything source-shaped (snippet, content,
+ * raw, match, nested objects) must be rejected at the callback boundary.
+ */
+const findingContextValue = z.string().trim().min(1).max(200);
+export const findingContextSchema = z
+  .strictObject({
+    resourceType: findingContextValue.optional(),
+    resourceName: findingContextValue.optional(),
+    framework: findingContextValue.optional(),
+    language: findingContextValue.optional(),
+    rationale: z.string().trim().min(1).max(2000).optional(),
+    remediation: z.string().trim().min(1).max(2000).optional(),
+  })
+  .default({});
+
 /** api.md §10.4: one runner batch. */
 export const findingInputSchema = z.strictObject({
   scannerRuleId: z.string().min(1).max(512),
@@ -109,15 +126,27 @@ export const findingInputSchema = z.strictObject({
   evidenceRedacted: z.string().max(4096).optional(),
   evidenceHash: z.string().max(128).optional(),
   fingerprint: z.string().min(1).max(128),
-  context: z.record(z.string(), z.unknown()).default({}),
+  context: findingContextSchema,
 });
 
-export const findingsBatchSchema = z.strictObject({
-  batchId: z.string().min(1).max(128),
-  scanner: scannerNameSchema,
-  scannerVersion: z.string().min(1).max(64),
-  findings: z.array(findingInputSchema).max(1000),
-});
+export const findingsBatchSchema = z
+  .strictObject({
+    batchId: z.string().min(1).max(128),
+    scanner: scannerNameSchema,
+    scannerVersion: z.string().min(1).max(64),
+    findings: z.array(findingInputSchema).max(1000),
+  })
+  .superRefine((batch, ctx) => {
+    if (batch.scanner !== 'gitleaks') return;
+    batch.findings.forEach((finding, index) => {
+      if (finding.evidenceRedacted === undefined) return;
+      ctx.addIssue({
+        code: 'custom',
+        path: ['findings', index, 'evidenceRedacted'],
+        message: 'Secret scanners must not send redacted evidence.',
+      });
+    });
+  });
 export type FindingsBatchInput = z.input<typeof findingsBatchSchema>;
 export type FindingsBatch = z.output<typeof findingsBatchSchema>;
 
@@ -141,7 +170,7 @@ export const repoFactsSchema = z.strictObject({
 
 /** Phase C: the runner's bounded inventory report travels with completion. */
 export const inventoryReportSchema = z.strictObject({
-  inventoryVersion: z.literal(INVENTORY_V1_VERSION),
+  inventoryVersion: z.enum(INVENTORY_VERSIONS),
   facts: z.array(inventoryFactSchema).max(12),
   signals: z.array(inventorySignalSchema).max(2000),
   detectorStatuses: z.record(z.string().min(1).max(64), detectorStatusSchema),

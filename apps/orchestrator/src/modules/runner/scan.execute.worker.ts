@@ -12,6 +12,8 @@ import { ScansRepository } from '../scans/scans.repository.js';
 export const SCAN_EXECUTE_QUEUE: QueueName = 'scan.execute';
 export const SCAN_EXECUTE_WATCHER_QUEUE: QueueName = 'scan.execute.watcher';
 
+export const DEFAULT_DOCKER_WATCH_DEADLINE_MS = 20 * 60_000;
+
 const TIMEOUT_KEYS = [
   'TIMEOUT_CLONE',
   'TIMEOUT_SEMGREP',
@@ -68,9 +70,10 @@ export function createScanExecuteWorker(
         REPO_REF: ref,
         WORKSPACE: '/workspace',
         PROFILE: profile,
-        // The image bundles the DPDPA rule pack here. Pass it explicitly so the
-        // container does not fall back to Semgrep's unmapped registry rules.
-        SEMGREP_RULES: env.SEMGREP_RULES ?? '/dpdpa.yaml',
+        // The image bundles the DPDPA rule packs here. Pass them explicitly so
+        // the container does not fall back to Semgrep's unmapped registry
+        // rules. The v2 custom web-surface rules are a second config.
+        SEMGREP_RULES: env.SEMGREP_RULES ?? '/dpdpa.yaml,/dpdpa-v2.yaml',
         // The scanner container has a read-only root filesystem. Semgrep,
         // Checkov and the git client write state under $HOME, so point it at
         // the writable cache volume instead of the image's /home/runner.
@@ -81,27 +84,27 @@ export function createScanExecuteWorker(
       logger.info({ scanId, jobName: name }, 'scan job created');
 
       // P3-16: persist the Job/Secret correlation and hand off to the watcher
-      // so the scan lifecycle can be driven by the K8s Job outcome even when
-      // the runner's completion callback is lost.
+      // so the scan lifecycle can be driven by the runner outcome even when
+      // the signed completion callback is lost. Kubernetes polls the Job;
+      // Docker inspects the container against a callback deadline.
       try {
         await scans.setJobInfo(scanId, name, name);
       } catch (error) {
         logger.error({ err: error, scanId }, 'failed to persist scan job info');
       }
-      // The watcher reads Kubernetes Job status. The local Docker driver has
-      // no Kubernetes Job, so enqueueing one only produces a failing watcher
-      // (and a dead-lettered job); the runner's signed callback drives the scan.
-      if (env.RUNNER_DRIVER === 'kubernetes') {
-        try {
-          await queues.enqueue(SCAN_EXECUTE_WATCHER_QUEUE, 'watch', {
-            scanId,
-            orgId,
-            jobName: name,
-            secretName: name,
-          });
-        } catch (error) {
-          logger.error({ err: error, scanId }, 'failed to enqueue watcher');
-        }
+      try {
+        const deadlineMs = env.DOCKER_WATCH_DEADLINE_MS ?? DEFAULT_DOCKER_WATCH_DEADLINE_MS;
+        await queues.enqueue(SCAN_EXECUTE_WATCHER_QUEUE, 'watch', {
+          scanId,
+          orgId,
+          jobName: name,
+          secretName: name,
+          ...(env.RUNNER_DRIVER === 'docker'
+            ? { deadlineAt: new Date(Date.now() + deadlineMs).toISOString() }
+            : {}),
+        });
+      } catch (error) {
+        logger.error({ err: error, scanId }, 'failed to enqueue watcher');
       }
     },
     {

@@ -15,7 +15,7 @@ describe('Phase F exit gate (all Definition of Done items except Phase G)', () =
   it(
     'covers the full fixture corpus with deterministic, canary-contained results',
     async () => {
-      expect(fixtureDirs()).toHaveLength(21);
+      expect(fixtureDirs()).toHaveLength(22);
       for (const dir of fixtureDirs()) {
         const first = await runFixture(dir);
         const second = await runFixture(dir);

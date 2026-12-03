@@ -1,15 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ApiError } from '../../common/api-error.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
-
-interface InventorySignalLike {
-  detector: string;
-  kind: string;
-  path: string;
-  line: number | null;
-  token: string;
-  count?: number | null;
-}
+import { storedInventorySignals, type InventorySignalLike } from '../scoring/inventory-evidence.js';
 
 @Injectable()
 export class ReadinessReadService {
@@ -18,9 +10,9 @@ export class ReadinessReadService {
   async inventory(orgId: string, scanId: string) {
     const scan = await this.scan(orgId, scanId);
     const facts = scan.facts as {
-      inventory?: { signals?: readonly InventorySignalLike[] };
+      inventory?: Parameters<typeof storedInventorySignals<InventorySignalLike>>[0];
     };
-    const signals = (facts.inventory?.signals ?? []).map((signal) => ({
+    const signals = storedInventorySignals(facts.inventory).map((signal) => ({
       detector: signal.detector,
       kind: signal.kind,
       path: signal.path,

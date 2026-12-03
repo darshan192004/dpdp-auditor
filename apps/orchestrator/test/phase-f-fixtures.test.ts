@@ -5,9 +5,9 @@ import { CONTROL_CODE_PATTERN } from '@dpdpa/contracts';
 import { canaryMarker, fixtureDirs, loadManifest, readSources } from './helpers/phase-f-fixture.js';
 
 describe('Phase F golden fixture corpus (test inputs only)', () => {
-  it('contains the full 21-fixture corpus with parseable manifests', () => {
+  it('contains the full 22-fixture corpus with parseable manifests', () => {
     const dirs = fixtureDirs();
-    expect(dirs).toHaveLength(21);
+    expect(dirs).toHaveLength(22);
     for (const dir of dirs) expect(() => loadManifest(dir)).not.toThrow();
   });
 

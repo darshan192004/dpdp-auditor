@@ -169,6 +169,7 @@ _INVENTORY_KEYS = frozenset(
     }
 )
 _INVENTORY_STATUSES = frozenset({"completed", "failed", "timed_out", "skipped"})
+_INVENTORY_VERSIONS = frozenset({"inventory-1.0.0", "inventory-1.1.0"})
 
 
 def _bounded_signal(value: object) -> dict[str, object] | None:
@@ -207,7 +208,7 @@ def sanitize_inventory(report: object) -> dict[str, object] | None:
     """Keep only contract-shaped inventory data before signing a callback."""
     if not isinstance(report, dict):
         return None
-    if report.get("inventoryVersion") != "inventory-1.0.0":
+    if report.get("inventoryVersion") not in _INVENTORY_VERSIONS:
         return None
     raw_facts = report.get("facts")
     raw_statuses = report.get("detectorStatuses")
@@ -240,7 +241,7 @@ def sanitize_inventory(report: object) -> dict[str, object] | None:
     if not facts or not statuses:
         return None
     return {
-        "inventoryVersion": "inventory-1.0.0",
+        "inventoryVersion": str(report["inventoryVersion"]),
         "facts": facts,
         "signals": [],
         "detectorStatuses": statuses,

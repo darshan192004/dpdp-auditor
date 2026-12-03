@@ -17,6 +17,10 @@ _PATTERNS: Final[tuple[tuple[re.Pattern[str], str], ...]] = (
         "consent_withdrawal",
     ),
     (re.compile(r"\baudit(?:Log|_log)\b", re.IGNORECASE), "audit_log_mechanism"),
+    (
+        re.compile(r"grievance|redressal|\bcomplaint[-_ ]?(?:form|portal)\b", re.IGNORECASE),
+        "grievance_form",
+    ),
 )
 
 

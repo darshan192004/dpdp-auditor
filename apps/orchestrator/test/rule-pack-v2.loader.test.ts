@@ -24,8 +24,8 @@ describe('loadRulePackV2', () => {
     expect(loaded.controls.map((control) => control.code)).toEqual(
       expect.arrayContaining([
         'DPDPA-5-NOTICE-01',
-        'DPDPA-6-CONSENTGATE-01',
-        'DPDPA-6-FORMPURPOSE-01',
+        'DPDPA-6-CONSENT-GATE-01',
+        'DPDPA-6-FORM-PURPOSE-01',
         'DPDPA-8.4-MON-01',
         'DPDPA-8.4-BACKUP-01',
       ]),
@@ -58,6 +58,28 @@ describe('loadRulePackV2', () => {
     const loaded = await loadRulePackV2(PACK_DIR);
     expect(loaded.detectors.map((detector) => detector.id)).toContain('form_scan');
     expect(loaded.commencement.map((entry) => entry.provision)).toContain('DPDP Rules 4');
+  });
+
+  it('wires external scanner rule ids to v2 controls', async () => {
+    const loaded = await loadRulePackV2(PACK_DIR);
+    const find = (scanner: string, ruleId: string) =>
+      loaded.mappings.find((m) => m.scanner === scanner && m.ruleId === ruleId);
+
+    expect(find('semgrep', 'dpdpa.python.no-consent-check')).toMatchObject({
+      controlCode: 'DPDPA-6-CONSENT-01',
+      scannerRuleVersion: '*',
+    });
+    expect(find('semgrep', 'dpdpa.v2.header.hsts-disabled')).toMatchObject({
+      controlCode: 'DPDPA-8.4-HEADER-01',
+      scannerRuleVersion: '*',
+    });
+    expect(find('checkov', 'CKV_AWS_19')).toMatchObject({ controlCode: 'DPDPA-8.4-ENC-01' });
+    expect(find('gitleaks', 'generic-api-key')).toMatchObject({
+      controlCode: 'DPDPA-8.4-SECRET-01',
+    });
+    for (const mapping of loaded.mappings) {
+      expect(loaded.controlsByCode.has(mapping.controlCode)).toBe(true);
+    }
   });
 
   it('fails closed on checksum drift', async () => {

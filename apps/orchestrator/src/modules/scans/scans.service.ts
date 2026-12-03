@@ -21,6 +21,8 @@ import { RepositoriesRepository } from '../repos/repositories.repository.js';
 import { inventoryStatusFor } from './inventory-status.js';
 import { defaultScoreDisplayAllowed } from '../scoring/beta-gate.js';
 import { factsFrom } from '../scoring/applicability.js';
+import { countOpenGaps } from '../scoring/control-evaluator.js';
+import { dedupeSignals } from '../scoring/inventory-evidence.js';
 import { isScoringV2 } from '../scoring/scoring.engine.js';
 import { ScanScoringService } from '../scoring/scan-scoring.service.js';
 import { assessmentEventFields } from '../scoring/assessment-fields.js';
@@ -312,12 +314,21 @@ export class ScansService {
     }
 
     const input = completeScanSchema.parse(raw);
-    const storedFacts = input.inventory
-      ? ({ ...input.facts, inventory: input.inventory } as Prisma.InputJsonValue)
+    // The runner bounds signals per fact and leaves the flat list empty; read
+    // models consume the flat list, so flatten the facts before persisting.
+    const inventory = input.inventory
+      ? {
+          ...input.inventory,
+          signals: dedupeSignals(input.inventory.facts.flatMap((fact) => fact.signals)).slice(
+            0,
+            2000,
+          ),
+        }
+      : undefined;
+    const storedFacts = inventory
+      ? ({ ...input.facts, inventory } as Prisma.InputJsonValue)
       : (input.facts as Prisma.InputJsonValue);
-    const inventoryStatus = input.inventory
-      ? inventoryStatusFor(input.inventory.detectorStatuses)
-      : null;
+    const inventoryStatus = inventory ? inventoryStatusFor(inventory.detectorStatuses) : null;
     const coverage = Object.fromEntries(
       input.scanners.map((scanner) => [scanner.name, scanner.status]),
     );
@@ -335,7 +346,7 @@ export class ScansService {
           coverage,
           scannerVersions,
           facts: storedFacts,
-          inventoryVersion: input.inventory?.inventoryVersion ?? null,
+          inventoryVersion: inventory?.inventoryVersion ?? null,
           inventoryStatus,
           ...(input.commitSha ? { commitSha: input.commitSha } : {}),
           startedAt: scan.startedAt ?? new Date(),
@@ -362,19 +373,13 @@ export class ScansService {
         {
           coverage,
           facts: input.facts,
-          inventoryVersion: input.inventory?.inventoryVersion ?? null,
+          inventoryVersion: inventory?.inventoryVersion ?? null,
           inventoryStatus,
         },
         tx,
       );
 
-      const scored = await this.scoring.mapAndScore(
-        scan,
-        input.facts,
-        coverage,
-        tx,
-        input.inventory,
-      );
+      const scored = await this.scoring.mapAndScore(scan, input.facts, coverage, tx, inventory);
       const completedAt = new Date();
       await this.scans.update(
         scan.id,
@@ -679,14 +684,13 @@ function toAssessment(scan: ScanWithRepository): AssessmentSummary | null {
   if (!isScoringV2(scan.scoringVersion)) return null;
 
   const verdictCounts = jsonObject(scan.verdictCounts);
-  const failCount = verdictCounts.FAIL;
   const reason = scan.gradeWithheldReason;
   const displayAllowed = defaultScoreDisplayAllowed();
 
   return {
     score: displayAllowed && scan.score !== null ? Number(scan.score) : null,
     evidenceCoverage: scan.evidenceCoverage === null ? null : Number(scan.evidenceCoverage),
-    openGaps: typeof failCount === 'number' && Number.isFinite(failCount) ? failCount : 0,
+    openGaps: countOpenGaps(verdictCounts),
     verdictCounts: verdictCounts as AssessmentSummary['verdictCounts'],
     unknownControls: Array.isArray(scan.unknownControls)
       ? scan.unknownControls.filter((code): code is string => typeof code === 'string')

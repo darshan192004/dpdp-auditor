@@ -17,6 +17,7 @@ import {
 import { RulePackError, type InventoryRule, type LoadedRulePack } from './rule-pack.loader.js';
 import {
   scoringFileSchema,
+  mappingsFileSchema,
   type Control,
   type DetectorName,
   type Mapping,
@@ -26,6 +27,16 @@ import {
 const MANIFEST = 'manifest.yaml';
 /** Documentation outside the checksum-bearing pack contract. */
 const NON_PACK_FILES = new Set([MANIFEST, 'CHANGELOG.md']);
+/**
+ * External detector ids name the runner adapter, while normalised findings carry
+ * the scanner's own name (`semgrep`, not `semgrep_scan`). Mapping rows must use
+ * the finding name so resolveMappings can match them.
+ */
+const EXTERNAL_SCANNERS: Readonly<Record<string, DetectorName>> = {
+  semgrep_scan: 'semgrep',
+  checkov_scan: 'checkov',
+  gitleaks_scan: 'gitleaks',
+};
 
 export type RulePackV2ErrorCode =
   'RULE_PACK_MISSING' | 'RULE_PACK_INVALID' | 'RULE_PACK_HASH_MISMATCH';
@@ -108,8 +119,12 @@ export async function loadRulePackV2(
   }
 
   const controls = controlsFile.controls.map(toControl);
+  const controlsByCode = new Map(controls.map((control) => [control.code, control]));
   const mappings: Mapping[] = [];
   const inventoryRules: InventoryRule[] = [];
+  const inventoryDetectors = new Set(
+    detectors.filter((detector) => detector.module === 'inventory').map((detector) => detector.id),
+  );
   const seenMappings = new Set<string>();
 
   for (const file of mappingFiles) {
@@ -129,6 +144,17 @@ export async function loadRulePackV2(
     }
   }
   for (const control of controlsFile.controls) {
+    for (const rule of control.violationRules) {
+      if (!inventoryDetectors.has(rule.detector) || rule.provenance.token === undefined) continue;
+      inventoryRules.push({
+        controlCode: control.code,
+        detector: rule.detector,
+        token: rule.provenance.token,
+        mode: 'violation',
+        confidence: rule.confidence,
+        ...(rule.provenance.pathHint === undefined ? {} : { pathHint: rule.provenance.pathHint }),
+      });
+    }
     for (const rule of control.absenceRules) {
       inventoryRules.push({
         controlCode: control.code,
@@ -149,6 +175,51 @@ export async function loadRulePackV2(
       });
     }
   }
+  for (const control of controlsFile.controls) {
+    for (const rule of control.violationRules) {
+      const scanner = EXTERNAL_SCANNERS[rule.detector];
+      const ruleId = rule.provenance.search;
+      if (scanner === undefined || ruleId === undefined) continue;
+      const key = `${scanner}|${ruleId}|${control.code}`;
+      if (seenMappings.has(key)) continue;
+      seenMappings.add(key);
+      mappings.push({
+        scanner,
+        ruleId,
+        scannerRuleVersion: '*',
+        controlCode: control.code,
+        confidence: rule.confidence,
+        rationale: `Findings for ${ruleId} evidence control ${control.code}.`,
+        remediationTemplate: null,
+      });
+    }
+  }
+  // External scanners emit their own rule ids, and the rule-id → control wiring
+  // still lives in the legacy mapping files. Without it every semgrep/checkov/
+  // gitleaks finding is unmapped and its control can never leave UNKNOWN.
+  const legacyMappingsDir = join(legacyPackDir, 'mappings');
+  const legacyMappingFiles = await readdir(legacyMappingsDir).catch(() => [] as string[]);
+  for (const entry of legacyMappingFiles) {
+    if (!entry.endsWith('.yaml')) continue;
+    const file = mappingsFileSchema.parse(
+      parse(await readFile(join(legacyMappingsDir, entry), 'utf8')),
+    );
+    for (const mapping of file.mappings) {
+      if (!controlsByCode.has(mapping.control)) continue;
+      const key = `${mapping.scanner}|${mapping.ruleId}|${mapping.control}`;
+      if (seenMappings.has(key)) continue;
+      seenMappings.add(key);
+      mappings.push({
+        scanner: mapping.scanner,
+        ruleId: mapping.ruleId,
+        scannerRuleVersion: mapping.scannerRuleVersion ?? '*',
+        controlCode: mapping.control,
+        confidence: mapping.confidence,
+        rationale: mapping.rationale,
+        remediationTemplate: mapping.remediationTemplate ?? null,
+      });
+    }
+  }
 
   const legacy = scoringFileSchema.parse(
     parse(await readFile(join(legacyPackDir, 'scoring.yaml'), 'utf8')),
@@ -162,7 +233,7 @@ export async function loadRulePackV2(
     effectiveFrom: controlsFile.effectiveFrom,
     scoringVersion: '2.0.0',
     controls,
-    controlsByCode: new Map(controls.map((control) => [control.code, control])),
+    controlsByCode,
     attestationsByKey,
     detectors,
     commencement,

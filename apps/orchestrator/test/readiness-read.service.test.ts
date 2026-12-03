@@ -52,6 +52,58 @@ describe('readiness read service', () => {
     expect(JSON.stringify(view)).not.toContain('value');
   });
 
+  it('flattens legacy per-fact signals when the stored flat list is empty', async () => {
+    const legacy = scanRow();
+    legacy.facts.inventory = {
+      signals: [],
+      facts: [
+        {
+          key: 'form_scan',
+          detectedAt: '2026-11-27T00:00:00.000Z',
+          signals: [
+            {
+              detector: 'form_scan',
+              kind: 'field',
+              path: 'src/api/user.ts',
+              line: 12,
+              token: 'email_address',
+            },
+          ],
+        },
+        {
+          key: 'form_scan',
+          detectedAt: '2026-11-27T00:00:00.000Z',
+          signals: [
+            {
+              detector: 'form_scan',
+              kind: 'field',
+              path: 'src/api/user.ts',
+              line: 12,
+              token: 'email_address',
+            },
+          ],
+        },
+      ],
+    } as never;
+
+    const prisma = {
+      scan: { findFirst: vi.fn().mockResolvedValue(legacy) },
+      controlResult: { findMany: vi.fn().mockResolvedValue([]) },
+    };
+    const service = new ReadinessReadService(prisma as never);
+    const view = await service.inventory(ORG, SCAN);
+
+    expect(view.signals).toEqual([
+      {
+        detector: 'form_scan',
+        kind: 'field',
+        path: 'src/api/user.ts',
+        line: 12,
+        token: 'email_address',
+      },
+    ]);
+  });
+
   it('maps gaps from non-passing persisted verdicts', async () => {
     const prisma = {
       scan: { findFirst: vi.fn().mockResolvedValue(scanRow()) },

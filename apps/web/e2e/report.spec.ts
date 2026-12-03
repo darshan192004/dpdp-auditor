@@ -11,10 +11,23 @@ test.describe('Report preview', () => {
   test('renders the PDF export card from the report view model', async ({ page }) => {
     await page.goto(`/report/${REPORT_ID}`);
 
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('DPDPA Audit Report');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('DPDPA Readiness Report');
     await expect(page.locator('body')).toContainText(SCAN_ID);
     await expect(page.locator('body')).toContainText(`PDF export for scan ${SCAN_ID}`);
+    await expect(page.getByRole('heading', { name: 'Executive readiness summary' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Gaps grouped by section' })).toBeVisible();
+    await expect(page.getByText('open gaps')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Export PDF' })).toBeEnabled();
+  });
+
+  test('renders readiness-only wording, not a compliance verdict', async ({ page }) => {
+    await page.goto(`/report/${REPORT_ID}`);
+
+    const text = (await page.locator('body').innerText()).toLowerCase();
+    for (const phrase of ['compliant', 'non-compliant', 'violation of the act', 'certified']) {
+      expect(text, `forbidden phrase: ${phrase}`).not.toContain(phrase);
+    }
+    await expect(page.getByText(/not legal advice/i).first()).toBeVisible();
   });
 
   test('uses the print layout without console chrome', async ({ page }) => {

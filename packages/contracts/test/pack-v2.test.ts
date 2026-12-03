@@ -110,6 +110,8 @@ describe('Phase B pack v2 contracts', () => {
   it('exports the version constants from the package index', () => {
     expect(contracts.DPDPA_PACK_V2_VERSION).toBe('dpdpa-2026.11.0');
     expect(contracts.INVENTORY_V1_VERSION).toBe('inventory-1.0.0');
+    expect(contracts.INVENTORY_V1_1_VERSION).toBe('inventory-1.1.0');
+    expect(contracts.INVENTORY_VERSIONS).toEqual(['inventory-1.0.0', 'inventory-1.1.0']);
     expect(DPDPA_PACK_V2_VERSION).toBe('dpdpa-2026.11.0');
     expect(INVENTORY_V1_VERSION).toBe('inventory-1.0.0');
   });

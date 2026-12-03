@@ -36,16 +36,12 @@ controls:
     title: Notice covers purposes and rights
     severity: medium
     weight: 2
-    evidenceMode: positive
+    evidenceMode: manual
     appliesWhen:
       - stack: web
     violationRules: []
     absenceRules: []
-    positiveRules:
-      - id: positive.notice_purposes
-        detector: artefact_scan
-        token: notice_purposes
-        confidence: advisory
+    positiveRules: []
     partialCredit: false
     remediationKey: complete-notice-content
     legalRefs:
@@ -127,12 +123,22 @@ controls:
       - id: absence.consent_gate
         detector: form_scan
         token: consent_gate
-        confidence: inferred
-    positiveRules: []
+        pathHint: app.js
+        confidence: direct
+    positiveRules:
+      - id: positive.consent_gate
+        detector: form_scan
+        token: consent_gate
+        confidence: direct
+      - id: positive.consent_gate_mechanism
+        detector: mechanism_scan
+        token: consent_gate_mechanism
+        confidence: direct
     partialCredit: false
     remediationKey: gate-web-forms-on-consent
     legalRefs:
       - DPDPA Section 6
+      - DPDP Rules 4
   - code: DPDPA-6-MIN-01
     section: '6'
     actRef: DPDPA Section 6
@@ -244,15 +250,17 @@ controls:
     title: CMS plugins handling personal data are reviewed
     severity: medium
     weight: 3
-    evidenceMode: absence
+    evidenceMode: violation
     appliesWhen:
       - stack: web
-    violationRules: []
-    absenceRules:
-      - id: absence.cms_pii_plugin
+    violationRules:
+      - id: violation.cms_pii_plugin
         detector: cms_scan
-        token: cms_pii_plugin
+        provenance:
+          search: dpdpa.v2.cms.pii-plugin
+          token: cms_pii_plugin
         confidence: inferred
+    absenceRules: []
     positiveRules: []
     partialCredit: false
     remediationKey: review-cms-plugins
@@ -265,14 +273,16 @@ controls:
     title: Personal-data literals are documented
     severity: medium
     weight: 2
-    evidenceMode: absence
+    evidenceMode: violation
     appliesWhen: []
-    violationRules: []
-    absenceRules:
-      - id: absence.pii_literal
+    violationRules:
+      - id: violation.pii_literal
         detector: pii_literal_scan
-        token: pii_literal
+        provenance:
+          search: dpdpa.v2.pii.literal
+          token: pii_literal
         confidence: inferred
+    absenceRules: []
     positiveRules: []
     partialCredit: false
     remediationKey: document-pii-literals
@@ -293,12 +303,18 @@ controls:
       - id: absence.purpose_statement
         detector: form_scan
         token: purpose_statement
-        confidence: inferred
-    positiveRules: []
+        pathHint: app.js
+        confidence: direct
+    positiveRules:
+      - id: positive.purpose_statement
+        detector: form_scan
+        token: purpose_statement
+        confidence: direct
     partialCredit: false
     remediationKey: add-form-purpose
     legalRefs:
       - DPDPA Section 6
+      - DPDP Rules 4
   - code: DPDPA-6-DSR-SOP-01
     section: '6'
     actRef: DPDPA Section 6
@@ -623,14 +639,16 @@ controls:
     title: Dependencies with known personal-data risk are pinned
     severity: medium
     weight: 3
-    evidenceMode: absence
+    evidenceMode: violation
     appliesWhen: []
-    violationRules: []
-    absenceRules:
-      - id: absence.vulnerable_dependency
+    violationRules:
+      - id: violation.vulnerable_dependency
         detector: dep_scan
-        token: vulnerable_dependency
+        provenance:
+          search: dpdpa.v2.dep.unpinned-risk
+          token: vulnerable_dependency
         confidence: inferred
+    absenceRules: []
     positiveRules: []
     partialCredit: false
     remediationKey: pin-dependency-versions
@@ -998,61 +1016,3 @@ controls:
     remediationKey: pin-india-region
     legalRefs:
       - DPDPA Section 16
-  - code: DPDPA-6-CONSENTGATE-01
-    section: '6'
-    actRef: DPDPA Section 6
-    ruleRef: gate-web-forms-on-consent
-    title: Personal-data forms have a recorded consent gate
-    severity: high
-    weight: 5
-    evidenceMode: absence
-    appliesWhen:
-      - stack: web
-    violationRules: []
-    absenceRules:
-      - id: absence.consent_gate
-        detector: form_scan
-        token: consent_gate
-        pathHint: app.js
-        confidence: direct
-    positiveRules:
-      - id: positive.consent_gate
-        detector: form_scan
-        token: consent_gate
-        confidence: direct
-      - id: positive.consent_gate_mechanism
-        detector: mechanism_scan
-        token: consent_gate_mechanism
-        confidence: direct
-    partialCredit: false
-    remediationKey: gate-web-forms-on-consent
-    legalRefs:
-      - DPDPA Section 6
-      - DPDP Rules 4
-  - code: DPDPA-6-FORMPURPOSE-01
-    section: '6'
-    actRef: DPDPA Section 6
-    ruleRef: add-form-purpose
-    title: Collection forms state a purpose
-    severity: medium
-    weight: 2
-    evidenceMode: absence
-    appliesWhen:
-      - stack: web
-    violationRules: []
-    absenceRules:
-      - id: absence.purpose_statement
-        detector: form_scan
-        token: purpose_statement
-        pathHint: app.js
-        confidence: direct
-    positiveRules:
-      - id: positive.purpose_statement
-        detector: form_scan
-        token: purpose_statement
-        confidence: direct
-    partialCredit: false
-    remediationKey: add-form-purpose
-    legalRefs:
-      - DPDPA Section 6
-      - DPDP Rules 4

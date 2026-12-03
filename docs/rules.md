@@ -81,8 +81,14 @@ Controls use the code format `DPDPA-<section>-<domain segments>-<sequence>` (for
 |---|---|---|---|---|---|---|
 | `DPDPA-5-NOTICE-01` | 5 | Privacy notice is present and linked at collection | medium | 2 | Advisory | yes |
 | `DPDPA-6-CONSENT-01` | 6 | Consent is captured before personal data processing | high | 5 | Inferred | yes |
+| `DPDPA-6-CONSENT-GATE-01` | 6 | Personal-data forms have a recorded consent gate | high | 5 | Direct | yes |
+| `DPDPA-6-FORM-PURPOSE-01` | 6 | Collection forms state a purpose | medium | 2 | Direct | yes |
 | `DPDPA-6-MIN-01` | 6 | Only necessary personal data fields are collected | high | 4 | Inferred | yes |
 | `DPDPA-6-WD-01` | 6 | Consent withdrawal is implemented | medium | 3 | Inferred | yes |
+| `DPDPA-6-THIRDPARTY-01` | 6 | Processor list is published | medium | 2 | Inferred | yes |
+| `DPDPA-6-SDK-01` | 6 | SDK initialisation discloses personal-data use | medium | 3 | Inferred | yes |
+| `DPDPA-6-CMS-01` | 6 | CMS plugins handling personal data are reviewed | medium | 3 | Inferred | yes |
+| `DPDPA-6-PII-LITERAL-01` | 6 | Personal-data literals are documented | medium | 2 | Inferred | yes |
 | `DPDPA-7-LAWFUL-01` | 7 | A lawful basis is recorded for processing | medium | 2 | Advisory | yes |
 | `DPDPA-8.4-ENC-01` | 8(4) | Personal data is encrypted at rest | high | 5 | Direct | yes |
 | `DPDPA-8.4-TLS-01` | 8(4) | Personal data is encrypted in transit | high | 5 | Direct | yes |
@@ -98,6 +104,8 @@ Controls use the code format `DPDPA-<section>-<domain segments>-<sequence>` (for
 | `DPDPA-12-ACCESS-01` | 12 | Data access/export endpoint exists | medium | 0 | Advisory (not scored) | no |
 | `DPDPA-13-ERASE-01` | 13 | Correction and erasure are implemented | high | 4 | Inferred | yes |
 | `DPDPA-16-XBORDER-01` | 16 | Cross-border transfer is restricted or disclosed | high | 4 | Inferred | yes |
+
+`DPDPA-6-CONSENT-01` and `DPDPA-6-CONSENT-GATE-01` are distinct controls, not aliases. `DPDPA-6-CONSENT-01` is a violation-mode control: it fires when a personal-data write path has no consent dependency (for example, the Semgrep rule `dpdpa.python.no-consent-check`). `DPDPA-6-CONSENT-GATE-01` is an absence-mode control: it fires when a web form that collects personal data has no recorded consent gate (`form_scan`). Both can apply to the same repository and are scored separately.
 
 Weights are relative within a section, not across sections. Section weights are defined in §9.3. The `scored` column maps to `Control.scored` (§13): controls with `scored = no` are excluded from both the numerator and the denominator of every section score.
 
@@ -344,7 +352,8 @@ Rules:
 - `lineStart`/`lineEnd` must be positive and ordered; invalid values are dropped, not clamped silently.
 - `message` is scanner-provided and truncated to 2,000 characters; HTML is stripped.
 - `evidenceHash` is computed in the runner with a per-scan salt; the salt is discarded.
-- `context` is allowlisted per scanner and never contains arbitrary key/value dumps.
+- `evidenceRedacted` is omitted by secret scanners (`gitleaks`); the orchestrator rejects it for them.
+- `context` is an allowlist of bounded strings: `framework`, `language`, `resourceType`, `resourceName`, `rationale`, `remediation`. It never contains arbitrary key/value dumps, nested objects, or source text.
 
 ### 7.2 Mapping resolution
 

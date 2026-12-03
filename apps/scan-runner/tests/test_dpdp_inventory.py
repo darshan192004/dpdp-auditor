@@ -6,8 +6,12 @@ import json
 import time
 from pathlib import Path
 
-from scan_runner.dpdp_inventory.analyzer import analyze_repo
+import pytest
+
+from scan_runner.dpdp_inventory import analyzer
+from scan_runner.dpdp_inventory.analyzer import analyze_repo, verify_signal
 from scan_runner.dpdp_inventory.schema_scan import FIELD_TOKENS, scan_schema
+from scan_runner.dpdp_inventory.types import ModuleResult
 
 CANARY = "CANARY_PHASE_C_SCHEMA_NEVER_EMIT"
 
@@ -58,12 +62,20 @@ def _copy_fixture(tmp_path: Path, name: str) -> Path:
 def test_analyzer_reports_good_fixture_signals(tmp_path: Path) -> None:
     report = analyze_repo(_copy_fixture(tmp_path, "fx-good-app"), deadline_s=60)
 
-    assert report["inventoryVersion"] == "inventory-1.0.0"
+    assert report["inventoryVersion"] == "inventory-1.1.0"
     assert report["detectorStatuses"] == {
         "schema_scan": "completed",
         "form_scan": "completed",
         "mechanism_scan": "completed",
         "artefact_scan": "completed",
+        "dep_scan": "completed",
+        "sdk_init_scan": "completed",
+        "region_scan": "completed",
+        "pii_literal_scan": "completed",
+        "cookie_scan": "completed",
+        "cmp_scan": "completed",
+        "header_scan": "completed",
+        "cms_scan": "completed",
     }
     tokens = {signal["token"] for signal in report["signals"]}
     assert {
@@ -93,3 +105,54 @@ def test_analyzer_signal_output_is_deterministic(tmp_path: Path) -> None:
 
     assert first["signals"] == second["signals"]
     assert [fact["key"] for fact in first["facts"]] == [fact["key"] for fact in second["facts"]]
+
+
+def _signal(**overrides: object) -> dict[str, object]:
+    signal: dict[str, object] = {
+        "detector": "schema_scan",
+        "kind": "field",
+        "path": "model.py",
+        "line": 1,
+        "token": "pii_field.email",
+    }
+    signal.update(overrides)
+    return signal
+
+
+def test_verify_signal_accepts_openable_citation(tmp_path: Path) -> None:
+    (tmp_path / "model.py").write_text("email = None\n", encoding="utf-8")
+
+    assert verify_signal(tmp_path, "schema_scan", _signal()) is True
+
+
+def test_verify_signal_rejects_unopenable_or_unsafe_citations(tmp_path: Path) -> None:
+    (tmp_path / "model.py").write_text("email = None\n", encoding="utf-8")
+    (tmp_path / ".." / "outside.py").write_text("email = None\n", encoding="utf-8")
+
+    assert verify_signal(tmp_path, "schema_scan", _signal(path="missing.py")) is False
+    assert verify_signal(tmp_path, "schema_scan", _signal(path="../outside.py")) is False
+    assert verify_signal(tmp_path, "schema_scan", _signal(path="/etc/passwd")) is False
+    assert verify_signal(tmp_path, "schema_scan", _signal(line=0)) is False
+    assert verify_signal(tmp_path, "schema_scan", _signal(token="pii field")) is False
+    assert verify_signal(tmp_path, "schema_scan", _signal(source="secret")) is False
+    assert verify_signal(tmp_path, "form_scan", _signal()) is False
+
+
+def test_analyzer_drops_unverifiable_signals_and_marks_detector_failed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "model.py").write_text("email = None\n", encoding="utf-8")
+
+    def fake_detector(root: Path, deadline: float) -> ModuleResult:
+        return ModuleResult(
+            "schema_scan",
+            [_signal(), _signal(path="missing.py")],
+            "completed",
+        )
+
+    monkeypatch.setattr(analyzer, "_DETECTORS", (("schema_scan", fake_detector),))
+    report = analyze_repo(tmp_path, deadline_s=60)
+
+    assert report["detectorStatuses"] == {"schema_scan": "failed"}
+    assert report["signals"] == []
+    assert report["facts"][0]["signals"] == []

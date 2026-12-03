@@ -85,12 +85,13 @@ describe('evaluateControls', () => {
     expect(result?.evidence[0]?.evidenceHash).toBe(directFinding().evidenceHash);
   });
 
-  it('returns PARTIAL for a single inferred finding and excludes it from FAIL counts', () => {
+  it('counts PARTIAL as an open gap without counting it as FAIL', () => {
     const result = evaluateControls(
       input({ findings: [{ ...directFinding(), confidence: 'inferred' }] }),
     );
     expect(result.results[0]?.verdict).toBe('PARTIAL');
-    expect(result.openGaps).toBe(0);
+    expect(result.verdictCounts.FAIL).toBe(0);
+    expect(result.openGaps).toBe(1);
   });
 
   it('returns UNKNOWN detector_unavailable when a required detector failed', () => {

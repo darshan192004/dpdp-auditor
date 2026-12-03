@@ -33,11 +33,20 @@ export interface FixtureRun {
 }
 
 /**
- * Phase F's 21 canary-bearing fixtures. Phases C and D added separate
+ * Phase F's 22 canary-bearing fixtures. Phases C and D added separate
  * golden-verdict fixtures without canaries; they stay in their phase gates.
  * `fx-silent-app` belongs to multiple corpora and keeps its Phase F canary.
  */
-const NON_PHASE_F_FIXTURES = new Set(['fx-bad-app', 'fx-good-app', 'fx-cmp-header', 'fx-gtm-web']);
+const NON_PHASE_F_FIXTURES = new Set([
+  'fx-bad-app',
+  'fx-good-app',
+  'fx-cmp-header',
+  'fx-gtm-web',
+  'fx-retention-dsr-consent-pass',
+  'fx-retention-dsr-consent-gap',
+  'fx-sdk-purpose',
+  'fx-sdk-no-purpose',
+]);
 
 export function fixtureDirs(): string[] {
   return readdirSync(FIXTURE_ROOT, { withFileTypes: true })

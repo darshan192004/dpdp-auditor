@@ -28,6 +28,7 @@ import {
   createScanExecuteWatcherWorker,
   type ScanExecuteWatcherPayload,
 } from '../src/modules/runner/scan.execute.watcher.worker.js';
+import type { DockerJobWatcher } from '../src/modules/runner/docker-job-watcher.js';
 import type { JobWatcherService } from '../src/modules/runner/job-watcher.js';
 import type { QueueService } from '../src/queue/queue.service.js';
 import type { ScansService } from '../src/modules/scans/scans.service.js';
@@ -56,6 +57,22 @@ function fakeWatcher() {
   return {
     check: vi.fn().mockResolvedValue({ state: 'succeeded' }),
   } as unknown as JobWatcherService & { check: ReturnType<typeof vi.fn> };
+}
+
+function fakeDockerWatcher() {
+  return {
+    check: vi.fn().mockResolvedValue({ state: 'active' }),
+  } as unknown as DockerJobWatcher & { check: ReturnType<typeof vi.fn> };
+}
+
+function payload(scanId: string, extra: Partial<ScanExecuteWatcherPayload> = {}) {
+  return {
+    scanId,
+    orgId: 'o1',
+    jobName: `scan-${scanId}`,
+    secretName: `secret-${scanId}`,
+    ...extra,
+  };
 }
 
 function fakeScans() {
@@ -209,6 +226,122 @@ describe('createScanExecuteWatcherWorker', () => {
     );
   });
 
+  it('fails a Docker scan when the container exits non-zero', async () => {
+    const watcher = fakeWatcher();
+    const scans = fakeScans();
+    const queues = fakeQueues();
+    (watcher.check as ReturnType<typeof vi.fn>).mockResolvedValue({
+      state: 'exited',
+      exitCode: 2,
+    });
+
+    createScanExecuteWatcherWorker({ ...ENV, RUNNER_DRIVER: 'docker' }, watcher, scans, queues);
+    await lastWorker().processor({ data: payload('s8') } as never);
+
+    expect(scans.markJobFailed).toHaveBeenCalledWith(
+      's8',
+      'o1',
+      'INCOMPLETE_RESULTS',
+      'Runner container exited with code 2; results were not received.',
+      'secret-s8',
+    );
+    expect(queues.enqueue).not.toHaveBeenCalled();
+  });
+
+  it('gives a clean Docker exit one callback grace window before failing', async () => {
+    const watcher = fakeWatcher();
+    const scans = fakeScans();
+    const queues = fakeQueues();
+    (watcher.check as ReturnType<typeof vi.fn>).mockResolvedValue({ state: 'exited', exitCode: 0 });
+
+    createScanExecuteWatcherWorker({ ...ENV, RUNNER_DRIVER: 'docker' }, watcher, scans, queues);
+    await lastWorker().processor({ data: payload('s9') } as never);
+
+    const [, , data, opts] = queues.enqueue.mock.calls[0]!;
+    expect(data).toMatchObject({ scanId: 's9', jobName: 'scan-s9', secretName: 'secret-s9' });
+    expect((data as { exitedAt: string }).exitedAt).toEqual(expect.any(String));
+    expect(opts).toEqual({ delay: 10_000 });
+    expect(scans.markJobFailed).not.toHaveBeenCalled();
+  });
+
+  it('fails a Docker scan when a clean exit never delivers a callback', async () => {
+    const watcher = fakeWatcher();
+    const scans = fakeScans();
+    const queues = fakeQueues();
+    (watcher.check as ReturnType<typeof vi.fn>).mockResolvedValue({ state: 'exited', exitCode: 0 });
+
+    createScanExecuteWatcherWorker({ ...ENV, RUNNER_DRIVER: 'docker' }, watcher, scans, queues);
+    await lastWorker().processor({
+      data: payload('s10', { exitedAt: '2026-11-27T00:00:00.000Z' }),
+    } as never);
+
+    expect(scans.markJobFailed).toHaveBeenCalledWith(
+      's10',
+      'o1',
+      'INCOMPLETE_RESULTS',
+      'Runner exited without a completion callback; results were not received.',
+      'secret-s10',
+    );
+    expect(queues.enqueue).not.toHaveBeenCalled();
+  });
+
+  it('fails a Docker scan that outlives its callback deadline', async () => {
+    const watcher = fakeWatcher();
+    const scans = fakeScans();
+    const queues = fakeQueues();
+    (watcher.check as ReturnType<typeof vi.fn>).mockResolvedValue({ state: 'active' });
+
+    createScanExecuteWatcherWorker({ ...ENV, RUNNER_DRIVER: 'docker' }, watcher, scans, queues);
+    await lastWorker().processor({
+      data: payload('s11', { deadlineAt: new Date(Date.now() - 1_000).toISOString() }),
+    } as never);
+
+    expect(scans.markJobFailed).toHaveBeenCalledWith(
+      's11',
+      'o1',
+      'INCOMPLETE_RESULTS',
+      'Runner deadline exceeded; completion callback was not received.',
+      'secret-s11',
+    );
+    expect(queues.enqueue).not.toHaveBeenCalled();
+  });
+
+  it('keeps polling a Docker container that is within its deadline', async () => {
+    const watcher = fakeWatcher();
+    const scans = fakeScans();
+    const queues = fakeQueues();
+    (watcher.check as ReturnType<typeof vi.fn>).mockResolvedValue({ state: 'active' });
+    const deadlineAt = new Date(Date.now() + 60_000).toISOString();
+
+    createScanExecuteWatcherWorker({ ...ENV, RUNNER_DRIVER: 'docker' }, watcher, scans, queues);
+    await lastWorker().processor({ data: payload('s12', { deadlineAt }) } as never);
+
+    expect(queues.enqueue).toHaveBeenCalledWith(
+      'scan.execute.watcher',
+      'watch',
+      { ...payload('s12', { deadlineAt }) },
+      { delay: 5000 },
+    );
+  });
+
+  it('ignores a terminal transition when a late callback already finished the scan', async () => {
+    const watcher = fakeWatcher();
+    const scans = fakeScans();
+    const queues = fakeQueues();
+    (watcher.check as ReturnType<typeof vi.fn>).mockResolvedValue({
+      state: 'exited',
+      exitCode: 1,
+    });
+    (scans.markJobFailed as ReturnType<typeof vi.fn>).mockRejectedValueOnce({
+      code: 'INVALID_STATE_TRANSITION',
+    });
+
+    createScanExecuteWatcherWorker({ ...ENV, RUNNER_DRIVER: 'docker' }, watcher, scans, queues);
+    await expect(
+      lastWorker().processor({ data: payload('s13') } as never),
+    ).resolves.toBeUndefined();
+  });
+
   it('re-enqueues the watcher with a 5s delay when the job is still active', async () => {
     const watcher = fakeWatcher();
     const scans = fakeScans();
@@ -319,7 +452,13 @@ describe('createScanExecuteWatcherWorker', () => {
 describe('ScanExecuteWatcherRunner', () => {
   it('starts once and closes the worker on shutdown', async () => {
     const queues = fakeQueues();
-    const runner = new ScanExecuteWatcherRunner(ENV, fakeWatcher(), fakeScans(), queues);
+    const runner = new ScanExecuteWatcherRunner(
+      ENV,
+      fakeWatcher(),
+      fakeDockerWatcher(),
+      fakeScans(),
+      queues,
+    );
 
     await runner.start();
     await runner.start();
@@ -327,5 +466,18 @@ describe('ScanExecuteWatcherRunner', () => {
 
     await runner.onApplicationShutdown();
     expect(lastWorker().close).toHaveBeenCalledTimes(1);
+  });
+
+  it('starts the container watcher for the Docker driver', async () => {
+    const runner = new ScanExecuteWatcherRunner(
+      { ...ENV, RUNNER_DRIVER: 'docker' },
+      fakeWatcher(),
+      fakeDockerWatcher(),
+      fakeScans(),
+      fakeQueues(),
+    );
+
+    await runner.start();
+    expect((Worker as unknown as { instances: unknown[] }).instances).toHaveLength(1);
   });
 });

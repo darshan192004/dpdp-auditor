@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-import type { DetectorStatus } from '@dpdpa/contracts';
+import { INVENTORY_VERSIONS, type DetectorStatus } from '@dpdpa/contracts';
 import type { InventoryRule } from '../rule-pack/rule-pack.loader.js';
 import type { ControlEvidence } from './control-evaluator.js';
 
@@ -32,22 +32,59 @@ export interface InventoryEvidenceInput {
   detectorStatuses: Readonly<Record<string, DetectorStatus>>;
 }
 
+const SUPPORTED_INVENTORY_VERSIONS = new Set<string>(INVENTORY_VERSIONS);
+
+const NEED_SCOPE: Record<string, ReadonlySet<string>> = {
+  'sdk_init.': new Set(['sdk_init_scan']),
+  'cookie.': new Set(['header_scan']),
+  'cmp.': new Set(['form_scan']),
+  'dependency.web': new Set(['dep_scan', 'cms_scan', 'header_scan']),
+  'dependency.datastore': new Set(['dep_scan', 'region_scan']),
+};
+
+function isBaseNeedSignal(signal: InventorySignalLike): boolean {
+  return (
+    signal.token.startsWith('pii_field.') ||
+    signal.token === 'consent_gate' ||
+    signal.token === 'privacy_notice_link'
+  );
+}
+
+function isNeedSignal(signal: InventorySignalLike): boolean {
+  return (
+    isBaseNeedSignal(signal) ||
+    Object.keys(NEED_SCOPE).some((prefix) => signal.token.startsWith(prefix))
+  );
+}
+
+function eligibleDetectors(signals: readonly InventorySignalLike[]): Set<string> {
+  const detectors = new Set<string>();
+  for (const signal of signals) {
+    if (!isNeedSignal(signal)) continue;
+    detectors.add(signal.detector);
+    // Any data-principal-facing surface (PII field, consent gate, notice link)
+    // makes a missing grievance/withdrawal mechanism a cited gap.
+    if (isBaseNeedSignal(signal)) detectors.add('mechanism_scan');
+    for (const [prefix, scoped] of Object.entries(NEED_SCOPE)) {
+      if (signal.token.startsWith(prefix)) {
+        for (const detector of scoped) detectors.add(detector);
+      }
+    }
+  }
+  return detectors;
+}
+
 /** Turns bounded inventory signals into evidence references, never source text. */
 export function inventoryEvidence(input: InventoryEvidenceInput): ControlEvidence[] {
   const report = input.report;
-  if (report === undefined || report.inventoryVersion !== 'inventory-1.0.0') return [];
+  if (report === undefined || !SUPPORTED_INVENTORY_VERSIONS.has(report.inventoryVersion)) return [];
 
   const signals = dedupeSignals([
     ...report.signals,
     ...report.facts.flatMap((fact) => [...fact.signals]),
   ]);
-  const needSignals = signals.filter(
-    (signal) =>
-      signal.token.startsWith('pii_field.') ||
-      signal.token === 'consent_gate' ||
-      signal.token === 'privacy_notice_link',
-  );
-  const needDetectors = new Set(needSignals.map((signal) => signal.detector));
+  const needSignals = signals.filter(isBaseNeedSignal);
+  const needDetectors = eligibleDetectors(signals);
   const seen = new Set<string>();
   const evidence: ControlEvidence[] = [];
 
@@ -59,7 +96,17 @@ export function inventoryEvidence(input: InventoryEvidenceInput): ControlEvidenc
     const matches = signals.filter(
       (signal) => signal.detector === rule.detector && signal.token === rule.token,
     );
+    if (rule.mode === 'violation' && matches.length > 0) {
+      evidence.push(toFinding(rule, matches[0]!, 'violation'));
+      continue;
+    }
     if (rule.mode === 'positive' && matches.length > 0) {
+      evidence.push(toFinding(rule, matches[0]!, 'positive'));
+      continue;
+    }
+    if (rule.mode === 'absence' && matches.length > 0) {
+      // A present safeguard is positive evidence; absence-mode rules only cite a
+      // gap when the signal is missing.
       evidence.push(toFinding(rule, matches[0]!, 'positive'));
       continue;
     }
@@ -73,13 +120,18 @@ export function inventoryEvidence(input: InventoryEvidenceInput): ControlEvidenc
       evidence.push(toMissingFinding(rule));
     }
   }
-  return evidence.sort((a, b) => fingerprint(a).localeCompare(fingerprint(b)));
+  const unique = new Map<string, ControlEvidence>();
+  for (const finding of evidence) {
+    const key = `${finding.controlCode}|${finding.kind}|${fingerprint(finding)}`;
+    if (!unique.has(key)) unique.set(key, finding);
+  }
+  return [...unique.values()].sort((a, b) => fingerprint(a).localeCompare(fingerprint(b)));
 }
 
 function toFinding(
   rule: InventoryRule,
   signal: InventorySignalLike,
-  kind: 'positive',
+  kind: 'positive' | 'violation',
 ): ControlEvidence {
   const digest = createHash('sha256')
     .update(`${rule.detector}|${signal.path}|${signal.line}|${signal.token}`)
@@ -121,7 +173,7 @@ function toMissingFinding(rule: InventoryRule): ControlEvidence {
   };
 }
 
-function dedupeSignals(signals: readonly InventorySignalLike[]): InventorySignalLike[] {
+export function dedupeSignals<T extends InventorySignalLike>(signals: readonly T[]): T[] {
   const seen = new Set<string>();
   return signals.filter((signal) => {
     const key = `${signal.detector}|${signal.path}|${signal.line ?? ''}|${signal.token}`;
@@ -129,6 +181,20 @@ function dedupeSignals(signals: readonly InventorySignalLike[]): InventorySignal
     seen.add(key);
     return true;
   });
+}
+
+/**
+ * Stored inventory signals, bounded to the flat-list cap. Scans completed
+ * before the completion path flattened per-fact signals keep them only under
+ * `facts[].signals`, so read models fall back to that shape.
+ */
+export function storedInventorySignals<T extends InventorySignalLike>(
+  inventory: { signals?: readonly T[]; facts?: readonly { signals?: readonly T[] }[] } | undefined,
+): T[] {
+  const raw = inventory?.signals?.length
+    ? inventory.signals
+    : (inventory?.facts ?? []).flatMap((fact) => fact.signals ?? []);
+  return dedupeSignals(raw).slice(0, 2000);
 }
 
 function fingerprint(finding: ControlEvidence): string {

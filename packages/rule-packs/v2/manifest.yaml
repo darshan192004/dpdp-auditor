@@ -1,13 +1,13 @@
 version: 1
 pack: dpdpa-2026.11.0
-generatedAt: '2026-11-27T12:41:44.733Z'
+generatedAt: '2026-12-03T06:00:22.870Z'
 files:
   - path: cmp_catalog.yaml
     sha256: 0e8b9137b9b161e30099b71067f450e2bfcfcfafededa2079c84569cf8b6b3fc
   - path: commencement.yaml
     sha256: d206ff77653341d8ffc49eaf2d3b8a20aed71f308a871b8eb9587b2501efa162
   - path: controls.yaml
-    sha256: daa8f808fe9dc73b72742990bed0e62406b56f38af09527f2e757a0c29fb4763
+    sha256: e17357b454d457c526e91d748054d473f6d16cc0eeffbb21199753f89a04b31b
   - path: cookie_catalog.yaml
     sha256: 75e9388399117b72968d4736c6ebb40b118dd00b3081217c7659e3b23d54c5dc
   - path: detectors.yaml
@@ -19,7 +19,7 @@ files:
   - path: india-regions.yaml
     sha256: a2989dd8691e301ca40ccb9985805e5c49a44237ae3e09ac0a0b20e5d9edbcc2
   - path: mappings/inventory.yaml
-    sha256: eae86f1af72d3d0ae90317660c6e7a0020393736b88753febf801b391f16bd2e
+    sha256: b221dfd59f9178d97aadb526e591e106cc04f85f0ef01e87821b9af720e1549c
   - path: mechanism_catalog.yaml
     sha256: 6fa22525a9405e4012195ca462fd4892491f3caef6514632279783d3afc04244
   - path: penalties.yaml
@@ -39,6 +39,6 @@ files:
   - path: templates/processor-list.md
     sha256: 36732ff1472ee7f84dc2795de7d275fc8adecc1ad6582ac373060e8136ac41d5
   - path: templates/remediation.md
-    sha256: 988c5a0d6d55c0fcb09ee2fad96da50c67094ab1f7b0eef7e9364bbe83860267
+    sha256: 493e7b066e8a34d713d13a4804a1ec5a3ea777d99c2b111b70196eb18d566433
   - path: templates/retention-schedule.md
     sha256: 8ffa9d93b48e220c0c1e6ea8f322cceff9f295152fdcff27812819d5b861fb55

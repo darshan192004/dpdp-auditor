@@ -17,7 +17,7 @@ const PY_SRC = join(REPO, 'apps/scan-runner/src');
 const PACK_DIR = join(REPO, 'packages/rule-packs/v2');
 const FIXTURES = join(REPO, 'tests/golden-repos');
 const CANARY = 'CANARY_PHASE_C_EXIT_GATE_NEVER_EMIT';
-const FIXTURE_NAMES = ['fx-good-app', 'fx-bad-app', 'fx-silent-app'] as const;
+const FIXTURE_NAMES = ['fx-good-app', 'fx-bad-app', 'fx-silent-app', 'fx-web-surface'] as const;
 
 const ANALYZE_SCRIPT = `
 import json

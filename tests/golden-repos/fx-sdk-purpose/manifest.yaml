@@ -1,0 +1,15 @@
+name: fx-sdk-purpose
+languages:
+  - javascript
+scanners:
+  - semgrep
+  - checkov
+  - gitleaks
+expectedFindings: []
+expectedCoverage: full
+expectedVerdicts:
+  - controlCode: DPDPA-6-SDK-01
+    verdict: PARTIAL
+    reasonCode: weak_positive_evidence
+tolerances:
+  extraFindings: 0

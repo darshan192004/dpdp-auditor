@@ -3,6 +3,7 @@ import { ApiError } from '../../common/api-error.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { FindingsRepository } from '../findings/findings.repository.js';
 import { RulePackService } from '../rule-pack/rule-pack.service.js';
+import { storedInventorySignals, type InventorySignalLike } from '../scoring/inventory-evidence.js';
 import { ReportsRepository } from './reports.repository.js';
 import { buildReportViewModel } from './report-view-model.js';
 import { buildReportV2ViewModel } from './report-view-model-v2.js';
@@ -34,17 +35,9 @@ export class ReportV2Service {
     });
     const loaded = await this.pack.loadV2();
     const facts = report.scan.facts as {
-      inventory?: {
-        signals?: Array<{
-          detector: string;
-          kind: string;
-          path: string;
-          line: number | null;
-          token: string;
-        }>;
-      };
+      inventory?: Parameters<typeof storedInventorySignals<InventorySignalLike>>[0];
     };
-    const inventorySignals = (facts.inventory?.signals ?? []).map((signal) => ({
+    const inventorySignals = storedInventorySignals(facts.inventory).map((signal) => ({
       detector: signal.detector,
       kind: signal.kind,
       path: signal.path,

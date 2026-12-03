@@ -701,7 +701,11 @@ describe('ScansService.recordFindings', () => {
 
     const tooBig = {
       ...BATCH,
-      findings: [{ ...BATCH.findings[0]!, context: { blob: 'x'.repeat(1024 * 1024) } }],
+      findings: Array.from({ length: 300 }, (_, index) => ({
+        ...BATCH.findings[0]!,
+        fingerprint: `fpt_big_${index}`,
+        message: 'x'.repeat(4096),
+      })),
     };
     await expect(service.recordFindings(ORG_ID, SCAN_ID, tooBig)).rejects.toMatchObject({
       code: 'PAYLOAD_TOO_LARGE',
@@ -863,18 +867,28 @@ describe('ScansService.complete', () => {
 
   it('persists the inventory report with the scan facts', async () => {
     const { service, scans, scoring, tx } = make();
+    const signal = {
+      detector: 'schema_scan',
+      kind: 'config' as const,
+      path: 'model.py',
+      line: 4,
+      token: 'audit_log',
+    };
     const inventory = {
       inventoryVersion: 'inventory-1.0.0' as const,
       facts: [
         {
           key: 'schema_scan' as const,
-          signals: [],
+          signals: [signal],
           detectedAt: '2026-11-27T00:00:00Z',
         },
       ],
       signals: [],
       detectorStatuses: { schema_scan: 'completed' as const },
     };
+    // The runner bounds per-fact signals and leaves the flat list empty, so the
+    // orchestrator flattens the facts before persisting them for read models.
+    const normalised = { ...inventory, signals: [signal] };
 
     await service.complete(ORG_ID, SCAN_ID, { ...COMPLETION, inventory });
 
@@ -887,7 +901,7 @@ describe('ScansService.complete', () => {
           languages: [],
           frameworks: [],
           resourceTypes: [],
-          inventory,
+          inventory: normalised,
         }),
       }),
       expect.anything(),
@@ -897,7 +911,7 @@ describe('ScansService.complete', () => {
       expect.anything(),
       expect.anything(),
       tx,
-      inventory,
+      normalised,
     );
   });
 });

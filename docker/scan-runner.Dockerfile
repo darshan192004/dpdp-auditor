@@ -43,6 +43,9 @@ COPY --from=gitleaks-build /out/gitleaks /usr/local/bin/gitleaks
 # the filesystem root: Semgrep namespaces rule ids with the config's parent
 # directory name, which would stop `dpdpa.*` ids from matching the mappings.
 COPY packages/rule-packs/semgrep/dpdpa.yaml /dpdpa.yaml
+# v2 web-surface rules (header/cookie/CMP/PII-literal/dependency) are separate
+# from the legacy pack and are referenced by v2 control provenance.
+COPY packages/rule-packs/custom/semgrep/dpdpa-v2-web.yaml /dpdpa-v2.yaml
 # Semgrep's built-in template excludes every `tests/` directory, so test and
 # load-test code silently drops out of the audit. Point Semgrep at our narrower
 # ignore list (dependencies and build output only) so coverage stays full.
@@ -65,7 +68,7 @@ WORKDIR /workspace
 ENV HOME=/home/runner \
     WORKSPACE=/workspace \
     PROFILE=standard \
-    SEMGREP_RULES=/dpdpa.yaml \
+    SEMGREP_RULES=/dpdpa.yaml,/dpdpa-v2.yaml \
     SEMGREP_R2C_INTERNAL_EXPLICIT_SEMGREPIGNORE=/dpdpa.semgrepignore
 
 CMD ["run-scan"]

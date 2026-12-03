@@ -115,7 +115,7 @@ export function fixtureV2Gaps(): ReadinessGap[] {
       evidence: [{ kind: 'violation', scanner: 'gitleaks' }],
     },
     {
-      controlCode: 'DPDPA-6-CONSENTGATE-01',
+      controlCode: 'DPDPA-6-CONSENT-GATE-01',
       section: '6',
       title: 'Consent is gated before personal data processing',
       verdict: 'ATTESTED_FAIL',
@@ -135,7 +135,7 @@ export function fixtureV2FixPlan(): FixPlan {
         remedy: 'Use a managed credential store.',
       },
       {
-        controlCode: 'DPDPA-6-CONSENTGATE-01',
+        controlCode: 'DPDPA-6-CONSENT-GATE-01',
         section: '6',
         title: 'Consent is gated before personal data processing',
         remedy: 'Record a current owner attestation with an expiry date.',

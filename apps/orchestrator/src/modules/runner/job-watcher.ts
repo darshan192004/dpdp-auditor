@@ -13,7 +13,9 @@ export type JobWatchOutcome =
       message?: string;
     }
   | { state: 'active' }
-  | { state: 'not_found' };
+  | { state: 'not_found' }
+  /** Docker only: the container stopped; exit 0 may still be awaiting a callback. */
+  | { state: 'exited'; exitCode: number };
 
 /**
  * P3-16: Job watcher. Inspects Kubernetes Job conditions and container
