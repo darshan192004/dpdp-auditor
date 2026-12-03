@@ -36,16 +36,12 @@ controls:
     title: Notice covers purposes and rights
     severity: medium
     weight: 2
-    evidenceMode: positive
+    evidenceMode: manual
     appliesWhen:
       - stack: web
     violationRules: []
     absenceRules: []
-    positiveRules:
-      - id: positive.notice_purposes
-        detector: artefact_scan
-        token: notice_purposes
-        confidence: advisory
+    positiveRules: []
     partialCredit: false
     remediationKey: complete-notice-content
     legalRefs:

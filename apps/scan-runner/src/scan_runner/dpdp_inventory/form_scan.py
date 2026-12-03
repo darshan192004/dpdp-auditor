@@ -14,6 +14,11 @@ from .types import MAX_SIGNALS_PER_MODULE, ModuleResult, make_signal
 _CONSENT_RE: Final = re.compile(r"\bconsent(?:Gate|_gate)?\b", re.IGNORECASE)
 _PURPOSE_RE: Final = re.compile(r"\bpurpose(?:Statement|_statement)?\b", re.IGNORECASE)
 _PRIVACY_RE: Final = re.compile(r"\bprivacy[-_]?notice(?:[-_]?link)?\b", re.IGNORECASE)
+_AGE_GATE_RE: Final = re.compile(
+    r"\bage[-_ ]?(?:gate|check|verif\w*)\b|\bparental[-_ ]consent\b|\bguardian[-_ ]consent\b"
+    r"|\bminors?\b",
+    re.IGNORECASE,
+)
 _FIELD_RE: Final = re.compile(r"\b(" + "|".join(FIELD_TOKENS) + r")\b", re.IGNORECASE)
 
 
@@ -32,6 +37,8 @@ def scan_form(root: Path, deadline: float) -> ModuleResult:
                 candidates.append(("config", "purpose_statement"))
             if _PRIVACY_RE.search(line):
                 candidates.append(("route", "privacy_notice_link"))
+            if _AGE_GATE_RE.search(line):
+                candidates.append(("config", "age_gate"))
             for field in _FIELD_RE.findall(line):
                 candidates.append(("field", f"pii_field.{field.lower()}"))
             for kind, token in candidates:

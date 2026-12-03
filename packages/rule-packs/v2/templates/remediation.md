@@ -45,48 +45,6 @@ DPDPA Section 5, DPDP Rules 4
 
 Use the same change in the matching framework path listed in `ecosystem_patterns/web.yaml`.
 
-## complete-notice-content
-
-### Summary
-
-Notice covers purposes and rights.
-
-### Why it matters
-
-This control is part of the readiness assessment for DPDPA Section 5.
-
-### Steps
-
-1. Locate the evidence referenced by DPDPA-5-NOTICE-CONTENT-01.
-2. Apply the change shown below.
-3. Re-run the scan and confirm the cited gap is gone.
-
-### Code example
-
-```md
-Purposes: {{PURPOSES}}
-Rights: {{RIGHTS}}
-```
-
-### Verification
-
-Confirm the changed path appears in the next scan with a recorded safeguard or no cited gap.
-
-### Effort
-
-Small to medium, depending on the number of affected paths.
-
-### Owner
-{{SERVICE_OWNER}}
-
-### References
-
-DPDPA Section 5
-
-### Framework snippets
-
-Use the same change in the matching framework path listed in `ecosystem_patterns/web.yaml`.
-
 ## link-privacy-notice-from-forms
 
 ### Summary

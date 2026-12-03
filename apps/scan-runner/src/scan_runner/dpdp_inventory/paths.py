@@ -66,6 +66,7 @@ CONFIG_SUFFIXES: Final[frozenset[str]] = frozenset(
         ".env",
     }
 )
+DOC_SUFFIXES: Final[frozenset[str]] = frozenset({".md", ".markdown", ".rst", ".txt", ".adoc"})
 DEPENDENCY_FILES: Final[frozenset[str]] = frozenset(
     {
         "package.json",
@@ -113,6 +114,11 @@ def iter_files(root: Path) -> Iterator[tuple[Path, str]]:
 def iter_config_files(root: Path) -> Iterator[tuple[Path, str]]:
     """Yield bounded configuration files as ``(absolute, relative POSIX path)``."""
     yield from _iter_matching(root, lambda path: path.suffix.lower() in CONFIG_SUFFIXES)
+
+
+def iter_doc_files(root: Path) -> Iterator[tuple[Path, str]]:
+    """Yield bounded documentation files as ``(absolute, relative POSIX path)``."""
+    yield from _iter_matching(root, lambda path: path.suffix.lower() in DOC_SUFFIXES)
 
 
 def iter_dependency_files(root: Path) -> Iterator[tuple[Path, str]]:

@@ -146,6 +146,29 @@ describe('createScanExecuteWorker', () => {
     });
   });
 
+  it('defaults to both the legacy and v2 Semgrep rule packs', async () => {
+    const executor = fakeExecutor();
+    createScanExecuteWorker(
+      { ...ENV, SEMGREP_RULES: undefined },
+      executor,
+      fakeQueues(),
+      fakeScansRepository(),
+    );
+
+    await lastWorker().processor({
+      data: {
+        scanId: 's3',
+        orgId: 'o1',
+        repoUrl: 'https://github.com/org/repo',
+        ref: 'main',
+        profile: 'standard',
+      },
+    } as never);
+
+    const secretData = executor.run.mock.calls[0]?.[3] as Record<string, string>;
+    expect(secretData.SEMGREP_RULES).toBe('/dpdpa.yaml,/dpdpa-v2.yaml');
+  });
+
   it('forwards configured scanner timeouts to the runner secret only when set', async () => {
     const executor = fakeExecutor();
     createScanExecuteWorker(

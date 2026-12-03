@@ -19,9 +19,14 @@ class SemgrepAdapter:
         # The runner image bundles the signed DPDPA rule pack. Without an
         # explicit --config Semgrep falls back to its registry "auto" rules,
         # which mainly flag CI/Docker files and never map to a DPDPA control.
+        # SEMGREP_RULES may list several configs (comma separated): the legacy
+        # rule pack plus the v2 custom web-surface rules. Semgrep accepts one
+        # --config per file.
         rules = os.getenv("SEMGREP_RULES")
         if rules:
-            command += ["--config", rules]
+            for rule in (part.strip() for part in rules.split(",")):
+                if rule:
+                    command += ["--config", rule]
         command.append(str(repo_path))
         try:
             result = subprocess.run(

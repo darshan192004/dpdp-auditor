@@ -1,13 +1,13 @@
 version: 1
 pack: dpdpa-2026.11.0
-generatedAt: '2026-12-03T05:18:55.596Z'
+generatedAt: '2026-12-03T06:00:22.870Z'
 files:
   - path: cmp_catalog.yaml
     sha256: 0e8b9137b9b161e30099b71067f450e2bfcfcfafededa2079c84569cf8b6b3fc
   - path: commencement.yaml
     sha256: d206ff77653341d8ffc49eaf2d3b8a20aed71f308a871b8eb9587b2501efa162
   - path: controls.yaml
-    sha256: acb27e6f8d5add6dfea57d400196ba7e129deef73dfebe61fd0f3bb44bd022cd
+    sha256: e17357b454d457c526e91d748054d473f6d16cc0eeffbb21199753f89a04b31b
   - path: cookie_catalog.yaml
     sha256: 75e9388399117b72968d4736c6ebb40b118dd00b3081217c7659e3b23d54c5dc
   - path: detectors.yaml
@@ -39,6 +39,6 @@ files:
   - path: templates/processor-list.md
     sha256: 36732ff1472ee7f84dc2795de7d275fc8adecc1ad6582ac373060e8136ac41d5
   - path: templates/remediation.md
-    sha256: e3a92dcf9f319378ffe52d15a17a48e210be124bfbc72207d52562d5b7acbff0
+    sha256: 493e7b066e8a34d713d13a4804a1ec5a3ea777d99c2b111b70196eb18d566433
   - path: templates/retention-schedule.md
     sha256: 8ffa9d93b48e220c0c1e6ea8f322cceff9f295152fdcff27812819d5b861fb55

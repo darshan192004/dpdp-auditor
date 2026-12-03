@@ -36,6 +36,20 @@ def test_passes_configured_rule_pack(monkeypatch: pytest.MonkeyPatch) -> None:
     assert command == ["semgrep", "--json", "--config", "/dpdpa.yaml", str(WORKSPACE)]
 
 
+def test_passes_every_configured_rule_pack(monkeypatch: pytest.MonkeyPatch) -> None:
+    command = _command(monkeypatch, "/dpdpa.yaml,/dpdpa-v2.yaml")
+
+    assert command == [
+        "semgrep",
+        "--json",
+        "--config",
+        "/dpdpa.yaml",
+        "--config",
+        "/dpdpa-v2.yaml",
+        str(WORKSPACE),
+    ]
+
+
 def test_omits_config_when_unset(monkeypatch: pytest.MonkeyPatch) -> None:
     command = _command(monkeypatch, None)
 
@@ -69,3 +83,10 @@ def test_image_provides_writable_cache_home() -> None:
 
     smoke = (REPO_ROOT / "docker" / "scan-runner-smoke.sh").read_text()
     assert "test -w /home/scanner/.cache" in smoke
+
+
+def test_image_ships_the_v2_web_surface_rules() -> None:
+    """v2 controls reference ``dpdpa.v2.*`` ids that live outside the legacy pack."""
+    dockerfile = (REPO_ROOT / "docker" / "scan-runner.Dockerfile").read_text()
+    assert "COPY packages/rule-packs/custom/semgrep/dpdpa-v2-web.yaml /dpdpa-v2.yaml" in dockerfile
+    assert "SEMGREP_RULES=/dpdpa.yaml,/dpdpa-v2.yaml" in dockerfile

@@ -70,9 +70,10 @@ export function createScanExecuteWorker(
         REPO_REF: ref,
         WORKSPACE: '/workspace',
         PROFILE: profile,
-        // The image bundles the DPDPA rule pack here. Pass it explicitly so the
-        // container does not fall back to Semgrep's unmapped registry rules.
-        SEMGREP_RULES: env.SEMGREP_RULES ?? '/dpdpa.yaml',
+        // The image bundles the DPDPA rule packs here. Pass them explicitly so
+        // the container does not fall back to Semgrep's unmapped registry
+        // rules. The v2 custom web-surface rules are a second config.
+        SEMGREP_RULES: env.SEMGREP_RULES ?? '/dpdpa.yaml,/dpdpa-v2.yaml',
         // The scanner container has a read-only root filesystem. Semgrep,
         // Checkov and the git client write state under $HOME, so point it at
         // the writable cache volume instead of the image's /home/runner.
