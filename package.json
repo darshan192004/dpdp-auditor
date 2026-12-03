@@ -44,7 +44,10 @@
       ]
     },
     "overrides": {
-      "@prisma/config>effect": "3.22.1"
+      "@prisma/config>effect": "3.22.1",
+      "cross-spawn@<7.1.0": "7.1.0",
+      "tar@<8.0.2": "8.1.0",
+      "ws@<8.23.0": "8.23.0"
     }
   }
 }
