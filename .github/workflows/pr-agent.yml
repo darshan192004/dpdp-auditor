@@ -35,7 +35,7 @@ jobs:
       - name: PR Agent action step
         id: pragent
         if: steps.context.outputs.review == 'true'
-        uses: the-pr-agent/pr-agent@v0.50.0
+        uses: the-pr-agent/pr-agent@v0.51.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_AGENT_CONFIG_BRANCH: ${{ steps.context.outputs.config_sha }}
