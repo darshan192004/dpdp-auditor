@@ -108,10 +108,10 @@ export WORKSPACE=/tmp/dpdpa-work-$$
 run-scan
 ```
 
-The process exits `0` when every stage completes within its budget, `1` when a
-scanner or the inventory stage times out (the completion callback is still
-sent first), and `2` when configuration validation fails. Scanner failures are
-recorded in the completion payload instead of aborting the run.
+The process exits `0` on a normal run (a scanner `failed` status is recorded in
+the completion payload and is not fatal), `1` when a scanner times out or the
+inventory analyzer exceeds its remaining budget, and `2` when configuration
+validation fails. The completion callback is sent before a non-zero exit.
 
 ## Callback and HMAC notes
 
