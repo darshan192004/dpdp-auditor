@@ -41,22 +41,24 @@ const dash = computed(() => {
         />
       </svg>
       <span
-        class="absolute inset-0 flex items-center justify-center text-2xl font-semibold tabular-nums"
+        class="text-ink-900 absolute inset-0 flex items-center justify-center font-mono text-2xl font-semibold tracking-tight tabular-nums"
       >
         {{ score === null ? '—' : formatScore(score) }}
       </span>
     </div>
     <div class="min-w-0">
-      <p class="text-ink-400 font-mono text-xs tracking-widest uppercase">DPDP score</p>
-      <p v-if="shownGrade" class="mt-1 text-lg font-semibold">grade {{ shownGrade }}</p>
-      <p v-else-if="reason === 'insufficient_evidence'" class="text-ink-500 mt-1 text-sm">
+      <p class="text-ink-500 font-mono text-[11px] tracking-wider uppercase">Readiness score</p>
+      <p v-if="shownGrade" class="text-ink-900 mt-1 text-lg font-semibold tracking-tight">
+        grade {{ shownGrade }}
+      </p>
+      <p v-else-if="reason === 'insufficient_evidence'" class="text-ink-600 mt-1 text-sm">
         Insufficient evidence — no letter
       </p>
-      <p v-else-if="reason === 'partial_coverage'" class="text-ink-500 mt-1 text-sm">
+      <p v-else-if="reason === 'partial_coverage'" class="text-ink-600 mt-1 text-sm">
         Partial coverage — no letter
       </p>
-      <p v-else class="text-ink-500 mt-1 text-sm">grade withheld</p>
-      <p class="text-ink-400 mt-1 text-xs">{{ coverage.state }} coverage</p>
+      <p v-else class="text-ink-600 mt-1 text-sm">grade withheld</p>
+      <p class="text-ink-500 mt-1 text-xs">{{ coverage.state }} coverage</p>
       <p v-if="coverage.note" class="text-ink-500 mt-1 text-xs">{{ coverage.note }}</p>
     </div>
   </div>

@@ -104,6 +104,8 @@ const coverageBannerNote = computed(
   () =>
     coverage.value.note ?? (detectorNote.value ? 'Detector status recorded for this scan.' : null),
 );
+const actionClass =
+  'inline-flex items-center rounded-[var(--radius-control)] border border-ink-200 bg-surface px-3 py-1.5 text-sm text-ink-600 transition-colors duration-[var(--motion-fast)] hover:border-ink-300 hover:text-ink-900 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none';
 
 async function onPaletteNavigate(item: { href: string }): Promise<void> {
   await navigateTo(item.href);
@@ -145,67 +147,37 @@ async function openReport(): Promise<void> {
           <StatusChip :status="scan.status" />
           <button
             type="button"
-            class="border-ink-300 focus-visible:ring-brand-500 cursor-pointer rounded-[var(--radius-control)] border px-3 py-1.5 text-sm focus-visible:ring-2 focus-visible:outline-none"
+            :class="actionClass"
             data-action="open-command-palette"
             aria-haspopup="dialog"
             @click="paletteOpen = true"
           >
             Quick actions
           </button>
-          <NuxtLink
-            :to="`/app/scans/${scan.id}/findings`"
-            class="border-ink-300 rounded-[var(--radius-control)] border px-3 py-1.5 text-sm"
-          >
-            Findings
-          </NuxtLink>
-          <NuxtLink
-            :to="`/app/scans/${scan.id}/coverage`"
-            class="border-ink-300 rounded-[var(--radius-control)] border px-3 py-1.5 text-sm"
-          >
-            Coverage
-          </NuxtLink>
-          <NuxtLink
-            :to="`/app/scans/${scan.id}/remediation`"
-            class="border-ink-300 rounded-[var(--radius-control)] border px-3 py-1.5 text-sm"
-          >
+          <NuxtLink :to="`/app/scans/${scan.id}/findings`" :class="actionClass">Findings</NuxtLink>
+          <NuxtLink :to="`/app/scans/${scan.id}/coverage`" :class="actionClass">Coverage</NuxtLink>
+          <NuxtLink :to="`/app/scans/${scan.id}/remediation`" :class="actionClass">
             Remediation
           </NuxtLink>
           <NuxtLink
             :to="`/app/readiness/attestations?repoId=${scan.repository.id}`"
-            class="border-ink-300 rounded-[var(--radius-control)] border px-3 py-1.5 text-sm"
+            :class="actionClass"
           >
             Attestations
           </NuxtLink>
-          <NuxtLink
-            :to="`/app/readiness/inventory?scanId=${scan.id}`"
-            class="border-ink-300 rounded-[var(--radius-control)] border px-3 py-1.5 text-sm"
-          >
+          <NuxtLink :to="`/app/readiness/inventory?scanId=${scan.id}`" :class="actionClass">
             Data Inventory
           </NuxtLink>
-          <NuxtLink
-            :to="`/app/readiness/gaps?scanId=${scan.id}`"
-            class="border-ink-300 rounded-[var(--radius-control)] border px-3 py-1.5 text-sm"
-          >
+          <NuxtLink :to="`/app/readiness/gaps?scanId=${scan.id}`" :class="actionClass">
             Gaps found
           </NuxtLink>
-          <NuxtLink
-            :to="`/app/readiness/fix-plan?scanId=${scan.id}`"
-            class="border-ink-300 rounded-[var(--radius-control)] border px-3 py-1.5 text-sm"
-          >
+          <NuxtLink :to="`/app/readiness/fix-plan?scanId=${scan.id}`" :class="actionClass">
             Fix Plan
           </NuxtLink>
-          <NuxtLink
-            :to="`/app/readiness/exports?scanId=${scan.id}`"
-            class="border-ink-300 rounded-[var(--radius-control)] border px-3 py-1.5 text-sm"
-          >
+          <NuxtLink :to="`/app/readiness/exports?scanId=${scan.id}`" :class="actionClass">
             Exports
           </NuxtLink>
-          <button
-            type="button"
-            class="border-ink-300 cursor-pointer rounded-[var(--radius-control)] border px-3 py-1.5 text-sm"
-            :disabled="openingReport"
-            @click="openReport"
-          >
+          <button type="button" :class="actionClass" :disabled="openingReport" @click="openReport">
             {{ openingReport ? 'Opening…' : 'Report' }}
           </button>
           <button
@@ -213,7 +185,7 @@ async function openReport(): Promise<void> {
             type="button"
             :disabled="cancelling"
             data-action="request-cancel"
-            class="border-risk-critical-border text-risk-critical-text rounded-[var(--radius-control)] border px-3 py-1.5 text-sm"
+            class="border-risk-critical-border text-risk-critical-text hover:bg-risk-critical-bg focus-visible:ring-risk-critical-border inline-flex items-center rounded-[var(--radius-control)] border px-3 py-1.5 text-sm transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:outline-none"
             @click="confirming = true"
           >
             Cancel scan
@@ -225,7 +197,7 @@ async function openReport(): Promise<void> {
         v-if="gradeWithheld"
         role="status"
         data-testid="readiness-banner"
-        class="bg-risk-high-bg border-risk-high-border text-risk-high-text mb-4 rounded-[var(--radius-card)] border p-3 text-sm"
+        class="border-risk-high-border bg-risk-high-bg text-risk-high-text mb-4 flex items-start gap-2 rounded-[var(--radius-card)] border px-4 py-3 text-sm"
       >
         {{ gradeBanner }}
       </div>
@@ -234,32 +206,30 @@ async function openReport(): Promise<void> {
         v-show="running && confirming"
         role="alertdialog"
         aria-label="Confirm cancellation"
-        class="bg-surface border-risk-critical-border mb-4 rounded-[var(--radius-card)] border p-4"
+        class="border-risk-critical-border bg-surface mb-4 rounded-[var(--radius-card)] border p-4 shadow-[var(--shadow-card)]"
       >
-        <p class="text-sm">Cancel this scan? Partial results are kept.</p>
-        <div class="mt-3 flex gap-2">
+        <p class="text-ink-800 text-sm">Cancel this scan? Partial results are kept.</p>
+        <div class="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
             data-action="cancel"
-            class="bg-risk-critical-solid text-ink-50 rounded-[var(--radius-control)] px-3 py-1.5 text-sm"
+            class="bg-risk-critical-solid text-ink-50 hover:bg-risk-critical-text focus-visible:ring-risk-critical-border inline-flex items-center rounded-[var(--radius-control)] px-3 py-1.5 text-sm font-medium transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
             @click="confirmCancel"
           >
             Confirm cancel
           </button>
-          <button
-            type="button"
-            class="border-ink-300 rounded-[var(--radius-control)] border px-3 py-1.5 text-sm"
-            @click="confirming = false"
-          >
+          <button type="button" :class="actionClass" @click="confirming = false">
             Keep running
           </button>
         </div>
       </div>
 
       <section
-        class="bg-surface grid gap-5 rounded-[var(--radius-card)] p-5 shadow-[var(--shadow-card)] lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
+        class="bg-surface border-ink-200 grid gap-5 rounded-[var(--radius-card)] border p-5 shadow-[var(--shadow-card)] lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:p-6"
       >
-        <div>
+        <div
+          class="border-ink-200 flex flex-col justify-center border-b pb-5 lg:border-r lg:border-b-0 lg:pr-5 lg:pb-0"
+        >
           <ScoreRing
             :score="scan.score"
             :grade="scan.grade"
@@ -267,11 +237,11 @@ async function openReport(): Promise<void> {
             :reason="gradeReason"
           />
           <div v-if="gradeWithheld" data-testid="grade-tile" class="mt-3 pl-1">
-            <p class="text-ink-400 font-mono text-xs tracking-widest uppercase">Grade</p>
-            <p class="text-ink-900 text-lg font-semibold">No letter</p>
+            <p class="text-ink-500 font-mono text-[11px] tracking-wider uppercase">Grade</p>
+            <p class="text-ink-900 text-lg font-semibold tracking-tight">No letter</p>
           </div>
         </div>
-        <div>
+        <div class="min-w-0">
           <CoverageBanner
             v-if="!legacy && coverageBannerNote"
             :note="coverageBannerNote ?? ''"
@@ -343,16 +313,16 @@ async function openReport(): Promise<void> {
 
       <ScrollReveal>
         <section
-          class="bg-surface mt-6 rounded-[var(--radius-card)] border border-[var(--color-status-partial-border)] p-4"
+          class="bg-surface border-status-partial-border mt-6 rounded-[var(--radius-card)] border p-5 shadow-[var(--shadow-card)]"
           aria-labelledby="unknown-heading"
         >
           <MotionTextReveal
             id="unknown-heading"
             as="h2"
             text="Could not determine"
-            class="text-ink-900 text-sm font-semibold"
+            class="text-ink-900 text-lg font-semibold tracking-tight"
           />
-          <p class="text-ink-500 mt-2 text-sm">
+          <p class="text-ink-500 mt-2 max-w-3xl text-sm">
             These controls need evidence the code scan could not determine. Add a detector, provide
             documentation, or verify manually. Unknown controls never become evidence of a
             safeguard.
@@ -365,7 +335,7 @@ async function openReport(): Promise<void> {
               detail="This control has no determinable code evidence in this scan."
             >
               <span
-                class="border-ink-200 rounded-[var(--radius-pill)] border px-2 py-0.5 font-mono text-xs"
+                class="border-ink-200 bg-surface-raised text-ink-700 rounded-[var(--radius-pill)] border px-2 py-0.5 font-mono text-xs"
                 >{{ code }}</span
               >
             </HoverCard>
