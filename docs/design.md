@@ -375,6 +375,9 @@ Badges always include text; colour is supplementary.
 ## 6. Design tokens
 
 Tailwind CSS 4 uses CSS-first configuration. Tokens live in `app/assets/css/main.css`.
+The product is light-first "Precision Console": slate canvas, white surfaces,
+one teal accent, Geist Sans/Mono. Dark values override the same semantic names
+under `[data-theme="dark"]`.
 
 ```css
 @import "tailwindcss";
@@ -383,92 +386,87 @@ Tailwind CSS 4 uses CSS-first configuration. Tokens live in `app/assets/css/main
 @import "@fontsource-variable/geist-mono";
 
 @theme {
-  /* Brand: signal green. No purple. */
-  --color-brand-50:  #0b2417;
-  --color-brand-100: #12331f;
-  --color-brand-500: #3dde78;
-  --color-brand-600: #5ce98c;
-  --color-brand-700: #6ee79a;
-  --color-brand-900: #c9f8da;
+  /* Brand: teal. No purple. */
+  --color-brand-50:  #f0fdfa;
+  --color-brand-100: #ccfbf1;
+  --color-brand-500: #0d9488;
+  --color-brand-600: #0f766e;
+  --color-brand-700: #115e59;
+  --color-brand-900: #0b3b38;
 
-  /* Surfaces: rail < canvas < card < raised. */
-  --color-canvas:         #0b0b0d;
-  --color-surface:        #141416;
-  --color-surface-raised: #1d1d20;
+  /* Surfaces: canvas < surface < raised. Borders provide separation. */
+  --color-canvas:         #f7f9fc;
+  --color-surface:        #ffffff;
+  --color-surface-raised: #f1f5f9;
 
-  /* Neutrals: 50 is the rail/deepest, 900 is primary text. Neutral, not green. */
-  --color-ink-50:  #000000;
-  --color-ink-100: #1a1a1d;
-  --color-ink-200: #26262a;
-  --color-ink-300: #36363c;
-  --color-ink-400: #8b8b95;
-  --color-ink-500: #9a9aa4;
-  --color-ink-600: #b4b4bd;
-  --color-ink-700: #cfcfd6;
-  --color-ink-800: #e4e4e9;
-  --color-ink-900: #f7f7f9;
+  /* Neutrals: 50 is on-accent white, 900 is the deepest heading ink. */
+  --color-ink-50:  #ffffff;
+  --color-ink-100: #f8fafc;
+  --color-ink-200: #e2e8f0;
+  --color-ink-300: #cbd5e1;
+  --color-ink-400: #64748b;
+  --color-ink-500: #94a3b8;
+  --color-ink-600: #475569;
+  --color-ink-700: #263548;
+  --color-ink-800: #101b2b;
+  --color-ink-900: #0b1220;
 
-  /* Risk scale — background, border, and text are contrast-checked pairs.
-     Solids are the reference data-viz colours (warm red/orange/sand, green, blue). */
-  --color-risk-critical-bg:     #2a1210;
-  --color-risk-critical-border: #5c231b;
-  --color-risk-critical-text:   #ff8f86;
-  --color-risk-critical-solid:  #f0654f;
+  /* Risk scale — contrast-checked background / border / text pairs. */
+  --color-risk-critical-bg:     #fee2e2;
+  --color-risk-critical-border: #fecaca;
+  --color-risk-critical-text:   #991b1b;
+  --color-risk-critical-solid:  #dc2626;
+  --color-risk-high-bg:     #ffedd5;
+  --color-risk-high-border: #fed7aa;
+  --color-risk-high-text:   #9a3412;
+  --color-risk-high-solid:  #ea580c;
+  --color-risk-medium-bg:     #fef3c7;
+  --color-risk-medium-border: #fde68a;
+  --color-risk-medium-text:   #92400e;
+  --color-risk-medium-solid:  #d97706;
+  --color-risk-low-bg:     #dbeafe;
+  --color-risk-low-border: #bfdbfe;
+  --color-risk-low-text:   #1e40af;
+  --color-risk-low-solid:  #2563eb;
+  --color-risk-info-bg:     #e2e8f0;
+  --color-risk-info-border: #cbd5e1;
+  --color-risk-info-text:   #475569;
+  --color-risk-info-solid:  #64748b;
 
-  --color-risk-high-bg:     #2a1a10;
-  --color-risk-high-border: #5a3320;
-  --color-risk-high-text:   #ffb27a;
-  --color-risk-high-solid:  #e26841;
-
-  --color-risk-medium-bg:     #26200c;
-  --color-risk-medium-border: #55460f;
-  --color-risk-medium-text:   #f0d38a;
-  --color-risk-medium-solid:  #eecb83;
-
-  --color-risk-low-bg:     #0d2317;
-  --color-risk-low-border: #1e4a30;
-  --color-risk-low-text:   #8ff0b4;
-  --color-risk-low-solid:  #3dde78;
-
-  --color-risk-info-bg:     #111a2e;
-  --color-risk-info-border: #23345c;
-  --color-risk-info-text:   #9db4ff;
-  --color-risk-info-solid:  #5b7cf0;
-
-  /* Compliance status */
-  --color-status-compliant-bg:     #0b2417;
-  --color-status-compliant-border: #1e4a30;
-  --color-status-compliant-text:   #8ff0b4;
-  --color-status-partial-bg:       #26200c;
-  --color-status-partial-border:   #55460f;
-  --color-status-partial-text:     #f0d38a;
-  --color-status-noncompliant-bg:  #2a1210;
-  --color-status-noncompliant-border: #5c231b;
-  --color-status-noncompliant-text:   #ff8f86;
-  --color-status-na-bg:     #1a1a1d;
-  --color-status-na-border: #26262a;
-  --color-status-na-text:   #9a9aa4;
+  /* Readiness status. Names remain contract-compatible with the prior palette. */
+  --color-status-compliant-bg:     #d1fae5;
+  --color-status-compliant-border: #a7f3d0;
+  --color-status-compliant-text:   #065f46;
+  --color-status-partial-bg:       #fef3c7;
+  --color-status-partial-border:   #fde68a;
+  --color-status-partial-text:     #92400e;
+  --color-status-noncompliant-bg:  #fee2e2;
+  --color-status-noncompliant-border: #fecaca;
+  --color-status-noncompliant-text:   #991b1b;
+  --color-status-na-bg:     #f1f5f9;
+  --color-status-na-border: #e2e8f0;
+  --color-status-na-text:   #64748b;
 
   /* Confidence */
-  --color-confidence-direct-bg:   #0b2417;
-  --color-confidence-direct-text: #8ff0b4;
-  --color-confidence-inferred-bg: #26200c;
-  --color-confidence-inferred-text: #f0d38a;
-  --color-confidence-advisory-bg: #1a1a1d;
-  --color-confidence-advisory-text: #b4b4bd;
+  --color-confidence-direct-bg:   #d1fae5;
+  --color-confidence-direct-text: #065f46;
+  --color-confidence-inferred-bg: #dbeafe;
+  --color-confidence-inferred-text: #1e40af;
+  --color-confidence-advisory-bg: #f1f5f9;
+  --color-confidence-advisory-text: #475569;
 
   /* Typography */
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   /* Radii */
-  --radius-control: 0.375rem;  /* 6px  */
-  --radius-card:    0.75rem;   /* 12px */
+  --radius-control: 0.5rem;
+  --radius-card:    0.875rem;
   --radius-pill:    9999px;
 
-  /* Shadows: depth comes from borders, not glow. */
-  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.5);
-  --shadow-popover: 0 16px 40px -12px rgb(0 0 0 / 0.8);
+  /* Shadows */
+  --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.05);
+  --shadow-popover: 0 18px 40px -12px rgb(15 23 42 / 0.18);
 }
 ```
 
@@ -478,12 +476,12 @@ Tailwind CSS 4 uses CSS-first configuration. Tokens live in `app/assets/css/main
 |---|---|
 | Primary button | `bg-brand-500 hover:bg-brand-600 text-ink-50` |
 | Page background | `bg-canvas` |
-| Card | `bg-surface rounded-[var(--radius-card)] shadow-[var(--shadow-card)]` (no outline — the surface step separates it) |
-| Rail | `bg-ink-50` (pure black) |
-| Muted text | `text-ink-500` |
+| Card | `bg-surface border border-ink-200 rounded-[var(--radius-card)] shadow-[var(--shadow-card)]` |
+| Sidebar | `bg-surface border-r border-ink-200` |
+| Muted text | `text-ink-400` |
 | Body text | `text-ink-800` |
 | Critical badge | `bg-risk-critical-bg text-risk-critical-text border-risk-critical-border` |
-| Compliant badge | `bg-status-compliant-bg text-status-compliant-text border-status-compliant-border` |
+| Status badge | `bg-status-compliant-bg text-status-compliant-text border-status-compliant-border` |
 | Focus ring | `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2` |
 
 ### 6.2 Typography scale

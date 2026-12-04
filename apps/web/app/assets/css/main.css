@@ -3,113 +3,179 @@
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/geist-mono';
 
-/* Design tokens — docs/design.md §6. The ONLY file allowed to contain raw hex
-   values (enforced by apps/web/scripts/lint-tokens.mjs). Dark security-console
-   palette sampled from the 2026 "AI-powered Cybersecurity Dashboard" reference:
-   pure-black rail, neutral near-black canvas, lifted neutral cards, one signal
-   green. Separation comes from surface steps, not 1 px outlines. Banned
-   aesthetics (§14 anti-patterns) are asserted absent by tokens.test.ts. */
+/* Design tokens — "Precision Console". The ONLY file allowed to contain raw
+   hex values (enforced by apps/web/scripts/lint-tokens.mjs). Light-first
+   enterprise workbench: slate canvas, white surfaces, one teal accent, Geist
+   type. Dark values override the same semantic names under [data-theme]. */
 @theme {
-  /* Brand: signal green. No purple. */
-  --color-brand-50: #0b2417;
-  --color-brand-100: #12331f;
-  --color-brand-500: #3dde78;
-  --color-brand-600: #5ce98c;
-  --color-brand-700: #6ee79a;
-  --color-brand-900: #c9f8da;
+  /* Brand: teal. No purple. */
+  --color-brand-50: #f0fdfa;
+  --color-brand-100: #ccfbf1;
+  --color-brand-500: #0d9488;
+  --color-brand-600: #0f766e;
+  --color-brand-700: #115e59;
+  --color-brand-900: #0b3b38;
 
-  /* Surfaces: rail < canvas < card < raised. */
-  --color-canvas: #0b0b0d;
-  --color-surface: #141416;
-  --color-surface-raised: #1d1d20;
+  /* Surfaces: canvas < surface < raised. Borders provide separation. */
+  --color-canvas: #f7f9fc;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f1f5f9;
 
-  /* Neutrals: 50 is the rail/deepest, 900 is primary text. Neutral, not green. */
-  --color-ink-50: #000000;
-  --color-ink-100: #1a1a1d;
-  --color-ink-200: #26262a;
-  --color-ink-300: #36363c;
-  --color-ink-400: #8b8b95;
-  --color-ink-500: #9a9aa4;
-  --color-ink-600: #b4b4bd;
-  --color-ink-700: #cfcfd6;
-  --color-ink-800: #e4e4e9;
-  --color-ink-900: #f7f7f9;
+  /* Neutrals: 50 is on-accent white, 900 is the deepest heading ink. */
+  --color-ink-50: #ffffff;
+  --color-ink-100: #f8fafc;
+  --color-ink-200: #e2e8f0;
+  --color-ink-300: #cbd5e1;
+  --color-ink-400: #64748b;
+  --color-ink-500: #94a3b8;
+  --color-ink-600: #475569;
+  --color-ink-700: #263548;
+  --color-ink-800: #101b2b;
+  --color-ink-900: #0b1220;
 
-  /* Risk scale — background, border, and text are contrast-checked pairs.
-     Solids are the data-viz colours from the reference (warm red/orange/sand,
-     signal green, cold blue). */
-  --color-risk-critical-bg: #2a1210;
-  --color-risk-critical-border: #5c231b;
-  --color-risk-critical-text: #ff8f86;
-  --color-risk-critical-solid: #f0654f;
+  /* Risk scale — background, border, and text are contrast-checked pairs. */
+  --color-risk-critical-bg: #fee2e2;
+  --color-risk-critical-border: #fecaca;
+  --color-risk-critical-text: #991b1b;
+  --color-risk-critical-solid: #dc2626;
 
-  --color-risk-high-bg: #2a1a10;
-  --color-risk-high-border: #5a3320;
-  --color-risk-high-text: #ffb27a;
-  --color-risk-high-solid: #e26841;
+  --color-risk-high-bg: #ffedd5;
+  --color-risk-high-border: #fed7aa;
+  --color-risk-high-text: #9a3412;
+  --color-risk-high-solid: #ea580c;
 
-  --color-risk-medium-bg: #26200c;
-  --color-risk-medium-border: #55460f;
-  --color-risk-medium-text: #f0d38a;
-  --color-risk-medium-solid: #eecb83;
+  --color-risk-medium-bg: #fef3c7;
+  --color-risk-medium-border: #fde68a;
+  --color-risk-medium-text: #92400e;
+  --color-risk-medium-solid: #d97706;
 
-  --color-risk-low-bg: #0d2317;
-  --color-risk-low-border: #1e4a30;
-  --color-risk-low-text: #8ff0b4;
-  --color-risk-low-solid: #3dde78;
+  --color-risk-low-bg: #dbeafe;
+  --color-risk-low-border: #bfdbfe;
+  --color-risk-low-text: #1e40af;
+  --color-risk-low-solid: #2563eb;
 
-  --color-risk-info-bg: #111a2e;
-  --color-risk-info-border: #23345c;
-  --color-risk-info-text: #9db4ff;
-  --color-risk-info-solid: #5b7cf0;
+  --color-risk-info-bg: #e2e8f0;
+  --color-risk-info-border: #cbd5e1;
+  --color-risk-info-text: #475569;
+  --color-risk-info-solid: #64748b;
 
-  /* Compliance status */
-  --color-status-compliant-bg: #0b2417;
-  --color-status-compliant-border: #1e4a30;
-  --color-status-compliant-text: #8ff0b4;
-  --color-status-partial-bg: #26200c;
-  --color-status-partial-border: #55460f;
-  --color-status-partial-text: #f0d38a;
-  --color-status-noncompliant-bg: #2a1210;
-  --color-status-noncompliant-border: #5c231b;
-  --color-status-noncompliant-text: #ff8f86;
-  --color-status-na-bg: #1a1a1d;
-  --color-status-na-border: #26262a;
-  --color-status-na-text: #9a9aa4;
+  /* Readiness status. These names are contract-compatible with the previous
+     palette; rendered copy stays readiness-only. */
+  --color-status-compliant-bg: #d1fae5;
+  --color-status-compliant-border: #a7f3d0;
+  --color-status-compliant-text: #065f46;
+  --color-status-partial-bg: #fef3c7;
+  --color-status-partial-border: #fde68a;
+  --color-status-partial-text: #92400e;
+  --color-status-noncompliant-bg: #fee2e2;
+  --color-status-noncompliant-border: #fecaca;
+  --color-status-noncompliant-text: #991b1b;
+  --color-status-na-bg: #f1f5f9;
+  --color-status-na-border: #e2e8f0;
+  --color-status-na-text: #64748b;
 
   /* Confidence */
-  --color-confidence-direct-bg: #0b2417;
-  --color-confidence-direct-text: #8ff0b4;
-  --color-confidence-inferred-bg: #26200c;
-  --color-confidence-inferred-text: #f0d38a;
-  --color-confidence-advisory-bg: #1a1a1d;
-  --color-confidence-advisory-text: #b4b4bd;
+  --color-confidence-direct-bg: #d1fae5;
+  --color-confidence-direct-text: #065f46;
+  --color-confidence-inferred-bg: #dbeafe;
+  --color-confidence-inferred-text: #1e40af;
+  --color-confidence-advisory-bg: #f1f5f9;
+  --color-confidence-advisory-text: #475569;
 
   /* Typography */
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   /* Radii */
-  --radius-control: 0.375rem; /* 6px  */
-  --radius-card: 0.75rem; /* 12px */
+  --radius-control: 0.5rem;
+  --radius-card: 0.875rem;
   --radius-pill: 9999px;
 
-  /* Shadows: depth comes from the surface step, not glow. */
-  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.6);
-  --shadow-popover: 0 16px 40px -12px rgb(0 0 0 / 0.85);
+  /* Shadows: depth comes from a 1px border plus a restrained shadow. */
+  --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.05);
+  --shadow-popover: 0 18px 40px -12px rgb(15 23 42 / 0.18);
 
-  /* Motion vocabulary — motion-rich UI, collapsed by prefers-reduced-motion. */
+  /* Motion vocabulary — collapsed by prefers-reduced-motion. */
   --motion-fast: 120ms;
-  --motion-base: 180ms;
-  --motion-slow: 260ms;
+  --motion-base: 200ms;
+  --motion-slow: 320ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --motion-enter-y: 10px;
   --motion-hover-lift: -2px;
   --motion-focus-ring: var(--color-brand-500);
-  --color-overlay: rgb(0 0 0 / 0.6);
+  --color-overlay: rgb(11 18 32 / 0.42);
 }
 
-/* Live progress motion. The global reduced-motion override below still wins. */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-brand-50: #123b38;
+  --color-brand-100: #0f3f3a;
+  --color-brand-500: #2dd4bf;
+  --color-brand-600: #14b8a6;
+  --color-brand-700: #5eead4;
+  --color-brand-900: #99f6e4;
+
+  --color-canvas: #0b1220;
+  --color-surface: #111b2e;
+  --color-surface-raised: #16223a;
+
+  --color-ink-50: #06121f;
+  --color-ink-100: #0d1626;
+  --color-ink-200: #22304a;
+  --color-ink-300: #2f405c;
+  --color-ink-400: #8595a8;
+  --color-ink-500: #5f6f82;
+  --color-ink-600: #a9b7c8;
+  --color-ink-700: #c3cfdd;
+  --color-ink-800: #dbe5f1;
+  --color-ink-900: #e8eef6;
+
+  --color-risk-critical-bg: #3a1414;
+  --color-risk-critical-border: #7f1d1d;
+  --color-risk-critical-text: #fca5a5;
+  --color-risk-critical-solid: #f87171;
+  --color-risk-high-bg: #3a2410;
+  --color-risk-high-border: #9a3412;
+  --color-risk-high-text: #fdba74;
+  --color-risk-high-solid: #fb923c;
+  --color-risk-medium-bg: #3a2f10;
+  --color-risk-medium-border: #92400e;
+  --color-risk-medium-text: #fcd34d;
+  --color-risk-medium-solid: #fbbf24;
+  --color-risk-low-bg: #14263f;
+  --color-risk-low-border: #1e40af;
+  --color-risk-low-text: #93c5fd;
+  --color-risk-low-solid: #60a5fa;
+  --color-risk-info-bg: #1c2a40;
+  --color-risk-info-border: #2f405c;
+  --color-risk-info-text: #a9b7c8;
+  --color-risk-info-solid: #8595a8;
+
+  --color-status-compliant-bg: #103127;
+  --color-status-compliant-border: #146c54;
+  --color-status-compliant-text: #6ee7b7;
+  --color-status-partial-bg: #3a2f10;
+  --color-status-partial-border: #92400e;
+  --color-status-partial-text: #fcd34d;
+  --color-status-noncompliant-bg: #3a1414;
+  --color-status-noncompliant-border: #7f1d1d;
+  --color-status-noncompliant-text: #fca5a5;
+  --color-status-na-bg: #16223a;
+  --color-status-na-border: #2f405c;
+  --color-status-na-text: #8595a8;
+
+  --color-confidence-direct-bg: #103127;
+  --color-confidence-direct-text: #6ee7b7;
+  --color-confidence-inferred-bg: #14263f;
+  --color-confidence-inferred-text: #93c5fd;
+  --color-confidence-advisory-bg: #16223a;
+  --color-confidence-advisory-text: #a9b7c8;
+
+  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+  --shadow-popover: 0 18px 48px -12px rgb(0 0 0 / 0.6);
+  --color-overlay: rgb(2 6 23 / 0.62);
+}
+
 @keyframes scan-spin {
   to {
     transform: rotate(360deg);
@@ -133,7 +199,6 @@
   }
 }
 
-/* Route crossfade (nuxt.config app.pageTransition). */
 .page-enter-active,
 .page-leave-active {
   transition: opacity var(--motion-base) var(--ease-out);
@@ -144,49 +209,58 @@
   opacity: 0;
 }
 
-/* Loading shimmer is a solid lighter band sliding across a solid base; no
-   decorative gradient/glow (design.md §14). */
+/* The shimmer is a solid lighter band sliding over a solid base — no gradient
+   or glow; it collapses completely under reduced motion. */
 .ds-skeleton {
   position: relative;
   overflow: hidden;
   background: var(--color-ink-100);
+  border: 1px solid var(--color-ink-200);
 }
 
 .ds-skeleton::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--color-ink-300);
-  opacity: 0.55;
+  background: var(--color-ink-200);
+  opacity: 0.7;
   pointer-events: none;
   animation: skeleton-shimmer 1.4s linear infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .scan-spinner,
-  .scan-stage-active,
-  .ds-skeleton::after {
-    animation: none !important;
-  }
-}
-
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
 
-    /* Nuxt UI semantic variables, re-pointed at the product palette so its
-       components (slideover, form controls) sit on the same canvas. The
-       defaults assume a light theme under `:root`. */
-    --ui-text-dimmed: var(--color-ink-400);
-    --ui-text-muted: var(--color-ink-500);
+    --ui-text-dimmed: var(--color-ink-500);
+    --ui-text-muted: var(--color-ink-400);
     --ui-text-toned: var(--color-ink-600);
-    --ui-text: var(--color-ink-700);
+    --ui-text: var(--color-ink-800);
     --ui-text-highlighted: var(--color-ink-900);
     --ui-text-inverted: var(--color-ink-50);
     --ui-bg: var(--color-canvas);
-    --ui-bg-muted: var(--color-surface);
-    --ui-bg-elevated: var(--color-surface-raised);
-    --ui-bg-accented: var(--color-ink-200);
+    --ui-bg-muted: var(--color-surface-raised);
+    --ui-bg-elevated: var(--color-surface);
+    --ui-bg-accented: var(--color-ink-100);
+    --ui-bg-inverted: var(--color-ink-900);
+    --ui-border: var(--color-ink-200);
+    --ui-border-muted: var(--color-ink-200);
+    --ui-border-accented: var(--color-ink-300);
+    --ui-border-inverted: var(--color-ink-900);
+    --ui-primary: var(--color-brand-500);
+  }
+
+  [data-theme='dark'] {
+    --ui-text-dimmed: var(--color-ink-500);
+    --ui-text-muted: var(--color-ink-400);
+    --ui-text-toned: var(--color-ink-600);
+    --ui-text: var(--color-ink-800);
+    --ui-text-highlighted: var(--color-ink-900);
+    --ui-text-inverted: var(--color-ink-50);
+    --ui-bg: var(--color-canvas);
+    --ui-bg-muted: var(--color-surface-raised);
+    --ui-bg-elevated: var(--color-surface);
+    --ui-bg-accented: var(--color-ink-100);
     --ui-bg-inverted: var(--color-ink-900);
     --ui-border: var(--color-ink-200);
     --ui-border-muted: var(--color-ink-200);
@@ -198,22 +272,24 @@
   body {
     background-color: var(--color-canvas);
     color: var(--color-ink-800);
-    color-scheme: dark;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
   ::selection {
-    background-color: var(--color-brand-500);
-    color: var(--color-ink-50);
+    background-color: var(--color-brand-100);
+    color: var(--color-brand-900);
   }
 
-  /* Ring offsets sit on the canvas, never on a white default. */
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+
   * {
     --tw-ring-offset-color: var(--color-canvas);
   }
 
-  /* Respect the OS "reduce motion" setting for every transition/animation. */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
