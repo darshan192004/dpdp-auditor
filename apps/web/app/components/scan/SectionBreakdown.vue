@@ -40,12 +40,14 @@ const rowsWithLink = computed(() =>
 <template>
   <section
     aria-labelledby="sections-heading"
-    class="bg-surface overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-card)]"
+    class="bg-surface border-ink-200 overflow-hidden rounded-[var(--radius-card)] border shadow-[var(--shadow-card)]"
   >
     <div
-      class="border-ink-200 flex flex-wrap items-baseline justify-between gap-2 border-b px-4 py-3"
+      class="border-ink-200 flex flex-wrap items-baseline justify-between gap-2 border-b px-5 py-4"
     >
-      <h2 id="sections-heading" class="text-ink-900 text-sm font-semibold">Sections</h2>
+      <h2 id="sections-heading" class="text-ink-900 text-lg font-semibold tracking-tight">
+        Sections
+      </h2>
       <p class="text-ink-500 text-xs">Worst first. Select a section to filter its findings.</p>
     </div>
 
@@ -56,22 +58,22 @@ const rowsWithLink = computed(() =>
           findings.
         </caption>
         <thead>
-          <tr class="bg-ink-100/60">
+          <tr class="bg-surface-raised border-ink-200 border-b">
             <th
               scope="col"
-              class="text-ink-400 px-4 py-2 font-mono text-xs font-medium tracking-widest uppercase"
+              class="text-ink-500 px-5 py-2 font-mono text-[11px] font-medium tracking-wider uppercase"
             >
               Section
             </th>
             <th
               scope="col"
-              class="text-ink-400 px-4 py-2 text-right font-mono text-xs font-medium tracking-widest uppercase"
+              class="text-ink-500 px-5 py-2 text-right font-mono text-[11px] font-medium tracking-wider uppercase"
             >
               Score
             </th>
             <th
               scope="col"
-              class="text-ink-400 px-4 py-2 font-mono text-xs font-medium tracking-widest uppercase"
+              class="text-ink-500 px-5 py-2 font-mono text-[11px] font-medium tracking-wider uppercase"
             >
               Status
             </th>
@@ -84,19 +86,19 @@ const rowsWithLink = computed(() =>
             class="border-ink-200 hover:bg-ink-100/50 border-t transition-colors"
             :class="row.status === 'not_assessed' ? 'text-ink-500' : 'text-ink-800'"
           >
-            <td class="px-4 py-2.5">
+            <td class="px-5 py-2.5">
               <NuxtLink
                 :to="row.to"
                 class="focus-visible:ring-brand-500 inline-flex items-baseline gap-2 rounded-[var(--radius-control)] underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
               >
-                <span class="text-ink-400 font-mono text-xs tabular-nums">{{ row.section }}</span>
+                <span class="text-ink-500 font-mono text-xs tabular-nums">{{ row.section }}</span>
                 <span>{{ row.label }}</span>
               </NuxtLink>
             </td>
-            <td class="px-4 py-2.5 text-right font-mono font-medium tabular-nums">
+            <td class="px-5 py-2.5 text-right font-mono font-medium tabular-nums">
               {{ formatScore(row.score) }}
             </td>
-            <td class="px-4 py-2.5">
+            <td class="px-5 py-2.5">
               <div class="flex items-center gap-2">
                 <span
                   class="bg-ink-200 h-1.5 w-20 overflow-hidden rounded-[var(--radius-pill)]"

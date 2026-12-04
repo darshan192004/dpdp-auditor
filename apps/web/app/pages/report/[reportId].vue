@@ -154,8 +154,13 @@ function hasColumn(rows: SectionRow[] | undefined, key: keyof SectionRow): boole
     <DsSkeleton v-if="loading" class="h-32" />
     <template v-else-if="report">
       <!-- P5-21: keep the PDF workflow beside the preview (review follow-up). -->
-      <section class="report-export mb-6 print:hidden" aria-label="PDF export">
-        <p class="text-ink-400 font-mono text-xs">PDF export for scan {{ report.scan.id }}</p>
+      <section
+        class="report-export border-ink-200 bg-surface mb-6 rounded-[var(--radius-card)] border px-5 py-4 shadow-[var(--shadow-card)] print:hidden"
+        aria-label="PDF export"
+      >
+        <p class="text-ink-500 font-mono text-[11px] tracking-wider uppercase">
+          PDF export for scan {{ report.scan.id }}
+        </p>
         <DownloadButton
           class="mt-4"
           :scan-id="report.scan.id"
@@ -317,25 +322,31 @@ function hasColumn(rows: SectionRow[] | undefined, key: keyof SectionRow): boole
         <!-- Legacy finding-based model kept for pre-v2 scans. -->
         <template v-else-if="legacyReport">
           <section class="mb-8" aria-labelledby="score-heading">
-            <h2 id="score-heading" class="mb-4 text-xl font-semibold">Compliance Score</h2>
+            <h2 id="score-heading" class="mb-4 text-xl font-semibold">Readiness score</h2>
             <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-              <div class="bg-surface-raised rounded-lg p-4">
+              <div
+                class="bg-surface-raised border-ink-200 rounded-[var(--radius-control)] border p-4"
+              >
                 <p class="text-ink-900 text-3xl font-bold">{{ legacyReport.scan.score ?? '—' }}</p>
-                <p class="text-ink-500 text-sm">Overall Score</p>
+                <p class="text-ink-500 text-sm">Overall score</p>
               </div>
-              <div class="bg-surface-raised rounded-lg p-4">
+              <div
+                class="bg-surface-raised border-ink-200 rounded-[var(--radius-control)] border p-4"
+              >
                 <p class="text-ink-900 text-3xl font-bold">{{ legacyReport.scan.grade ?? '—' }}</p>
                 <p class="text-ink-500 text-sm">Grade</p>
               </div>
-              <div class="bg-surface-raised rounded-lg p-4">
+              <div
+                class="bg-surface-raised border-ink-200 rounded-[var(--radius-control)] border p-4"
+              >
                 <p class="text-ink-900 text-3xl font-bold">{{ legacyReport.scan.counts.total }}</p>
-                <p class="text-ink-500 text-sm">Total Findings</p>
+                <p class="text-ink-500 text-sm">Total findings</p>
               </div>
             </div>
           </section>
 
           <section class="mb-8" aria-labelledby="section-scores-heading">
-            <h2 id="section-scores-heading" class="mb-4 text-xl font-semibold">Section Scores</h2>
+            <h2 id="section-scores-heading" class="mb-4 text-xl font-semibold">Section scores</h2>
             <table class="w-full text-sm">
               <thead>
                 <tr class="text-ink-500 border-ink-200 border-b text-left">

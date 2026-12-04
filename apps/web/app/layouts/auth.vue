@@ -1,13 +1,13 @@
 <template>
   <div class="bg-canvas text-ink-800 flex min-h-screen flex-col">
-    <header class="bg-ink-50">
+    <header class="border-ink-200 bg-surface/80 sticky top-0 z-30 border-b backdrop-blur-md">
       <div class="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-3">
         <NuxtLink
           to="/"
           class="focus-visible:ring-brand-500 flex items-center gap-2.5 rounded-[var(--radius-control)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
         >
           <span
-            class="bg-brand-500 text-ink-50 inline-flex h-7 w-7 items-center justify-center rounded-[var(--radius-control)] text-xs font-bold tracking-tight"
+            class="bg-brand-500 text-ink-50 inline-flex h-7 w-7 items-center justify-center rounded-[var(--radius-control)] text-xs font-bold tracking-tight shadow-[var(--shadow-card)]"
             aria-hidden="true"
             >DA</span
           >
@@ -24,7 +24,7 @@
 
     <main id="main" tabindex="-1" class="flex flex-1 items-center justify-center px-6 py-12">
       <div
-        class="bg-surface w-full max-w-md rounded-[var(--radius-card)] p-6 shadow-[var(--shadow-card)]"
+        class="bg-surface border-ink-200 w-full max-w-md rounded-[var(--radius-card)] border p-6 shadow-[var(--shadow-card)] sm:p-8"
       >
         <slot />
       </div>

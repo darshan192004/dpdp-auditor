@@ -67,7 +67,9 @@ function lineRange(finding: FindingView): string {
 </script>
 
 <template>
-  <div class="bg-surface overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-card)]">
+  <div
+    class="bg-surface border-ink-200 overflow-hidden rounded-[var(--radius-card)] border shadow-[var(--shadow-card)]"
+  >
     <div v-if="!loading && findings.length === 0" class="p-4">
       <EmptyState
         title="No findings match these filters"
@@ -88,11 +90,11 @@ function lineRange(finding: FindingView): string {
             caption
           }}
         </caption>
-        <thead class="bg-ink-100/60">
+        <thead class="bg-surface-raised border-ink-200 border-b">
           <tr>
             <th
               scope="col"
-              class="text-ink-600 bg-ink-100 sticky top-0 left-0 z-20 w-28 px-3 py-2 text-xs font-medium"
+              class="text-ink-500 bg-surface-raised sticky top-0 left-0 z-20 w-28 px-3 py-2 font-mono text-[11px] font-medium tracking-wider uppercase"
               :aria-sort="severitySorted ? 'descending' : 'none'"
             >
               <button
@@ -108,10 +110,15 @@ function lineRange(finding: FindingView): string {
                 />
               </button>
             </th>
-            <th scope="col" class="text-ink-600 w-48 px-3 py-2 text-xs font-medium">Control</th>
             <th
               scope="col"
-              class="text-ink-600 min-w-64 px-3 py-2 text-xs font-medium"
+              class="text-ink-500 w-48 px-3 py-2 font-mono text-[11px] font-medium tracking-wider uppercase"
+            >
+              Control
+            </th>
+            <th
+              scope="col"
+              class="text-ink-500 min-w-64 px-3 py-2 font-mono text-[11px] font-medium tracking-wider uppercase"
               :aria-sort="fileSorted ? fileDirection : 'none'"
             >
               <button
@@ -127,10 +134,28 @@ function lineRange(finding: FindingView): string {
                 />
               </button>
             </th>
-            <th scope="col" class="text-ink-600 w-28 px-3 py-2 text-xs font-medium">Scanner</th>
-            <th scope="col" class="text-ink-600 w-28 px-3 py-2 text-xs font-medium">Confidence</th>
-            <th scope="col" class="text-ink-600 w-32 px-3 py-2 text-xs font-medium">Status</th>
-            <th scope="col" class="text-ink-600 w-20 px-3 py-2 text-xs font-medium">
+            <th
+              scope="col"
+              class="text-ink-500 w-28 px-3 py-2 font-mono text-[11px] font-medium tracking-wider uppercase"
+            >
+              Scanner
+            </th>
+            <th
+              scope="col"
+              class="text-ink-500 w-28 px-3 py-2 font-mono text-[11px] font-medium tracking-wider uppercase"
+            >
+              Confidence
+            </th>
+            <th
+              scope="col"
+              class="text-ink-500 w-32 px-3 py-2 font-mono text-[11px] font-medium tracking-wider uppercase"
+            >
+              Status
+            </th>
+            <th
+              scope="col"
+              class="text-ink-500 w-20 px-3 py-2 font-mono text-[11px] font-medium tracking-wider uppercase"
+            >
               <span class="sr-only">Actions</span>
             </th>
           </tr>
@@ -138,7 +163,7 @@ function lineRange(finding: FindingView): string {
 
         <tbody v-if="loading">
           <tr v-for="row in 6" :key="row">
-            <td colspan="7" class="border-ink-100 border-t px-3 py-3">
+            <td colspan="7" class="border-ink-200 border-t px-3 py-3">
               <div class="ds-skeleton h-4 rounded-[var(--radius-control)]" />
             </td>
           </tr>
@@ -152,11 +177,11 @@ function lineRange(finding: FindingView): string {
             tabindex="0"
             :aria-current="selectedId === finding.id ? 'true' : undefined"
             :style="{ transitionDelay: `${Math.min(index, 19) * 20}ms` }"
-            class="border-ink-100 hover:bg-ink-100/60 focus-visible:ring-brand-500 group cursor-pointer border-t align-top transition-[transform,opacity] duration-[var(--motion-base)] ease-[var(--ease-out)] focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+            class="border-ink-200 hover:bg-surface-raised focus-visible:ring-brand-500 group cursor-pointer border-t align-top transition-[transform,opacity] duration-[var(--motion-base)] ease-[var(--ease-out)] focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
             @click="emit('select', finding)"
             @keydown.enter.prevent="emit('select', finding)"
           >
-            <td class="bg-surface group-hover:bg-ink-100 sticky left-0 z-10 px-3 py-3">
+            <td class="bg-surface group-hover:bg-surface-raised sticky left-0 z-10 px-3 py-3">
               <SeverityBadge :severity="finding.severity" />
             </td>
             <td class="px-3 py-3">
@@ -185,7 +210,7 @@ function lineRange(finding: FindingView): string {
             <td class="px-3 py-3">
               <button
                 type="button"
-                class="text-ink-600 hover:bg-ink-100 hover:text-ink-900 focus-visible:ring-brand-500 inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-control)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+                class="text-ink-600 hover:bg-surface-raised hover:text-ink-900 focus-visible:ring-brand-500 inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-control)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
                 :aria-label="`Open finding: ${finding.message}`"
                 @click.stop="emit('select', finding)"
               >

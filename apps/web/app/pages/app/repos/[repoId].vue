@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
-import PageHeader from '~/components/shell/PageHeader.vue';
+import DashboardPageHeader from '~/components/dashboard/DashboardPageHeader.vue';
 import ErrorState from '~/components/ui/ErrorState.vue';
 import { useAppContext } from '~/composables/useAppContext';
 import type { RepoDetailView } from '~~/shared/repo';
@@ -62,12 +62,9 @@ const TREND_LABELS: Record<'up' | 'down' | 'flat', string> = {
 
 <template>
   <div class="space-y-5">
-    <PageHeader
+    <DashboardPageHeader
       :title="repo?.fullName ?? 'Repository'"
-      :breadcrumbs="[
-        { label: 'Repositories', to: '/app/repos' },
-        { label: repo?.fullName ?? 'Detail' },
-      ]"
+      subtitle="Repository details and scan history."
     >
       <template v-if="canManage && repo" #actions>
         <button
@@ -79,7 +76,7 @@ const TREND_LABELS: Record<'up' | 'down' | 'flat', string> = {
           Disconnect
         </button>
       </template>
-    </PageHeader>
+    </DashboardPageHeader>
 
     <p
       v-if="actionError"
@@ -136,34 +133,36 @@ const TREND_LABELS: Record<'up' | 'down' | 'flat', string> = {
     <template v-else-if="repo">
       <section
         aria-labelledby="repo-stats-heading"
-        class="bg-surface overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-card)]"
+        class="bg-surface border-ink-200 overflow-hidden rounded-[var(--radius-card)] border shadow-[var(--shadow-card)]"
       >
-        <div class="border-ink-200 border-b px-4 py-3">
-          <h2 id="repo-stats-heading" class="text-ink-900 text-sm font-semibold">Scan history</h2>
+        <div class="border-ink-200 border-b px-5 py-4">
+          <h2 id="repo-stats-heading" class="text-ink-900 text-lg font-semibold tracking-tight">
+            Scan history
+          </h2>
         </div>
         <dl
           class="divide-ink-200 grid grid-cols-2 divide-y sm:grid-cols-4 sm:divide-x sm:divide-y-0"
         >
-          <div class="px-4 py-3">
-            <dt class="text-ink-400 font-mono text-xs tracking-widest uppercase">Scans</dt>
+          <div class="px-5 py-3">
+            <dt class="text-ink-500 font-mono text-[11px] tracking-wider uppercase">Scans</dt>
             <dd class="text-ink-900 mt-1 text-lg font-semibold tabular-nums">
               {{ repo.stats.totalScans }}
             </dd>
           </div>
-          <div class="px-4 py-3">
-            <dt class="text-ink-400 font-mono text-xs tracking-widest uppercase">Last score</dt>
+          <div class="px-5 py-3">
+            <dt class="text-ink-500 font-mono text-[11px] tracking-wider uppercase">Last score</dt>
             <dd class="text-ink-900 mt-1 text-lg font-semibold tabular-nums">
               {{ repo.stats.lastScore === null ? '—' : repo.stats.lastScore.toFixed(1) }}
             </dd>
           </div>
-          <div class="px-4 py-3">
-            <dt class="text-ink-400 font-mono text-xs tracking-widest uppercase">Average</dt>
+          <div class="px-5 py-3">
+            <dt class="text-ink-500 font-mono text-[11px] tracking-wider uppercase">Average</dt>
             <dd class="text-ink-900 mt-1 text-lg font-semibold tabular-nums">
               {{ repo.stats.averageScore === null ? '—' : repo.stats.averageScore.toFixed(1) }}
             </dd>
           </div>
-          <div class="px-4 py-3">
-            <dt class="text-ink-400 font-mono text-xs tracking-widest uppercase">Trend</dt>
+          <div class="px-5 py-3">
+            <dt class="text-ink-500 font-mono text-[11px] tracking-wider uppercase">Trend</dt>
             <dd class="text-ink-800 mt-1 text-sm">
               {{ repo.stats.trend === null ? 'No data' : TREND_LABELS[repo.stats.trend] }}
             </dd>
@@ -173,42 +172,48 @@ const TREND_LABELS: Record<'up' | 'down' | 'flat', string> = {
 
       <section
         aria-labelledby="repo-meta-heading"
-        class="bg-surface overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-card)]"
+        class="bg-surface border-ink-200 overflow-hidden rounded-[var(--radius-card)] border shadow-[var(--shadow-card)]"
       >
-        <div class="border-ink-200 border-b px-4 py-3">
-          <h2 id="repo-meta-heading" class="text-ink-900 text-sm font-semibold">Details</h2>
+        <div class="border-ink-200 border-b px-5 py-4">
+          <h2 id="repo-meta-heading" class="text-ink-900 text-lg font-semibold tracking-tight">
+            Details
+          </h2>
         </div>
         <dl
           class="divide-ink-200 grid grid-cols-1 divide-y sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-3 lg:divide-x"
         >
-          <div class="px-4 py-3">
-            <dt class="text-ink-400 font-mono text-xs tracking-widest uppercase">Default branch</dt>
+          <div class="px-5 py-3">
+            <dt class="text-ink-500 font-mono text-[11px] tracking-wider uppercase">
+              Default branch
+            </dt>
             <dd class="text-ink-800 mt-1 font-mono text-xs">{{ repo.defaultBranch }}</dd>
           </div>
-          <div class="px-4 py-3">
-            <dt class="text-ink-400 font-mono text-xs tracking-widest uppercase">Visibility</dt>
+          <div class="px-5 py-3">
+            <dt class="text-ink-500 font-mono text-[11px] tracking-wider uppercase">Visibility</dt>
             <dd class="text-ink-800 mt-1 text-sm capitalize">{{ repo.visibility }}</dd>
           </div>
-          <div class="px-4 py-3">
-            <dt class="text-ink-400 font-mono text-xs tracking-widest uppercase">Language</dt>
+          <div class="px-5 py-3">
+            <dt class="text-ink-500 font-mono text-[11px] tracking-wider uppercase">Language</dt>
             <dd class="text-ink-800 mt-1 text-sm">{{ repo.language ?? 'Unknown' }}</dd>
           </div>
-          <div class="px-4 py-3">
-            <dt class="text-ink-400 font-mono text-xs tracking-widest uppercase">
+          <div class="px-5 py-3">
+            <dt class="text-ink-500 font-mono text-[11px] tracking-wider uppercase">
               Repository size
             </dt>
             <dd class="text-ink-800 mt-1 text-sm tabular-nums">
               {{ repo.sizeKb === null ? 'Unknown' : `${repo.sizeKb.toLocaleString()} KB` }}
             </dd>
           </div>
-          <div class="px-4 py-3">
-            <dt class="text-ink-400 font-mono text-xs tracking-widest uppercase">Connected</dt>
+          <div class="px-5 py-3">
+            <dt class="text-ink-500 font-mono text-[11px] tracking-wider uppercase">Connected</dt>
             <dd class="text-ink-800 mt-1 text-xs tabular-nums">
               {{ formatTimestamp(repo.connectedAt) }}
             </dd>
           </div>
-          <div class="px-4 py-3">
-            <dt class="text-ink-400 font-mono text-xs tracking-widest uppercase">Last scanned</dt>
+          <div class="px-5 py-3">
+            <dt class="text-ink-500 font-mono text-[11px] tracking-wider uppercase">
+              Last scanned
+            </dt>
             <dd class="text-ink-800 mt-1 text-xs tabular-nums">
               {{ formatTimestamp(repo.lastScannedAt) }}
             </dd>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
 
-import PageHeader from '~/components/shell/PageHeader.vue';
+import DashboardPageHeader from '~/components/dashboard/DashboardPageHeader.vue';
 import EmptyState from '~/components/ui/EmptyState.vue';
 import ErrorState from '~/components/ui/ErrorState.vue';
 import { useAppContext } from '~/composables/useAppContext';
@@ -132,17 +132,20 @@ function formatSize(bytes: number): string {
 
 <template>
   <div class="space-y-5">
-    <PageHeader title="Repositories" :breadcrumbs="[{ label: 'Repositories' }]">
+    <DashboardPageHeader
+      title="Repositories"
+      subtitle="Connect public GitHub repositories; scans read the default branch only."
+    >
       <template v-if="canManage" #actions>
         <button
           type="button"
-          class="bg-brand-500 hover:bg-brand-600 focus-visible:ring-brand-500 text-ink-50 inline-flex items-center rounded-[var(--radius-control)] px-3 py-1.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+          class="bg-brand-500 hover:bg-brand-600 focus-visible:ring-brand-500 text-ink-50 inline-flex items-center rounded-[var(--radius-control)] px-4 py-2 text-sm font-medium shadow-[var(--shadow-card)] transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
           @click="form.open ? resetForm() : (form.open = true)"
         >
           {{ form.open ? 'Cancel' : 'Connect repository' }}
         </button>
       </template>
-    </PageHeader>
+    </DashboardPageHeader>
 
     <p
       v-if="actionError"
@@ -162,10 +165,10 @@ function formatSize(bytes: number): string {
     <section
       v-if="form.open && canManage"
       aria-labelledby="connect-heading"
-      class="bg-surface overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-card)]"
+      class="bg-surface border-ink-200 overflow-hidden rounded-[var(--radius-card)] border shadow-[var(--shadow-card)]"
     >
-      <div class="border-ink-200 border-b px-4 py-3">
-        <h2 id="connect-heading" class="text-ink-900 text-sm font-semibold">
+      <div class="border-ink-200 border-b px-5 py-4">
+        <h2 id="connect-heading" class="text-ink-900 text-lg font-semibold tracking-tight">
           Connect a repository
         </h2>
         <p class="text-ink-500 mt-1 text-xs">
@@ -173,7 +176,7 @@ function formatSize(bytes: number): string {
           stored.
         </p>
       </div>
-      <form class="space-y-3 px-4 py-4" novalidate @submit.prevent="resolveUrl">
+      <form class="space-y-3 px-5 py-5" novalidate @submit.prevent="resolveUrl">
         <div>
           <label for="repo-url" class="text-ink-700 mb-1 block text-xs font-medium">
             Repository URL
@@ -219,21 +222,21 @@ function formatSize(bytes: number): string {
           class="border-ink-200 bg-surface-raised grid grid-cols-2 gap-3 rounded-[var(--radius-control)] border px-3 py-3 text-sm sm:grid-cols-4"
         >
           <div>
-            <dt class="text-ink-400 font-mono text-xs tracking-widest uppercase">Repository</dt>
+            <dt class="text-ink-500 font-mono text-[11px] tracking-wider uppercase">Repository</dt>
             <dd class="text-ink-800 mt-1 font-mono text-xs">{{ resolved.fullName }}</dd>
           </div>
           <div>
-            <dt class="text-ink-400 font-mono text-xs tracking-widest uppercase">Branch</dt>
+            <dt class="text-ink-500 font-mono text-[11px] tracking-wider uppercase">Branch</dt>
             <dd class="text-ink-800 mt-1 font-mono text-xs">{{ resolved.defaultBranch }}</dd>
           </div>
           <div>
-            <dt class="text-ink-400 font-mono text-xs tracking-widest uppercase">Size</dt>
+            <dt class="text-ink-500 font-mono text-[11px] tracking-wider uppercase">Size</dt>
             <dd class="text-ink-800 mt-1 text-sm tabular-nums">
               {{ formatSize(resolved.sizeBytes) }}
             </dd>
           </div>
           <div>
-            <dt class="text-ink-400 font-mono text-xs tracking-widest uppercase">Visibility</dt>
+            <dt class="text-ink-500 font-mono text-[11px] tracking-wider uppercase">Visibility</dt>
             <dd class="text-ink-800 mt-1 text-sm capitalize">{{ resolved.visibility }}</dd>
           </div>
         </dl>
@@ -280,12 +283,14 @@ function formatSize(bytes: number): string {
     <section
       v-else
       aria-labelledby="repo-list-heading"
-      class="bg-surface overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-card)]"
+      class="bg-surface border-ink-200 overflow-hidden rounded-[var(--radius-card)] border shadow-[var(--shadow-card)]"
     >
       <div
-        class="border-ink-200 flex flex-wrap items-baseline justify-between gap-2 border-b px-4 py-3"
+        class="border-ink-200 flex flex-wrap items-baseline justify-between gap-2 border-b px-5 py-4"
       >
-        <h2 id="repo-list-heading" class="text-ink-900 text-sm font-semibold">Connected</h2>
+        <h2 id="repo-list-heading" class="text-ink-900 text-lg font-semibold tracking-tight">
+          Connected
+        </h2>
         <span class="text-ink-500 text-xs">
           {{ repos.length }} {{ repos.length === 1 ? 'repository' : 'repositories' }}
         </span>
@@ -296,7 +301,7 @@ function formatSize(bytes: number): string {
             Connected repositories, their default branch, visibility, and connection date
           </caption>
           <thead
-            class="text-ink-400 border-ink-200 border-b font-mono text-xs tracking-widest uppercase"
+            class="bg-surface-raised text-ink-500 border-ink-200 border-b font-mono text-[11px] tracking-wider uppercase"
           >
             <tr>
               <th scope="col" class="px-4 py-2 font-medium">Repository</th>
@@ -310,20 +315,20 @@ function formatSize(bytes: number): string {
           </thead>
           <tbody class="divide-ink-200 divide-y">
             <tr v-for="repo in repos" :key="repo.id">
-              <td class="px-4 py-3">
+              <td class="px-5 py-3">
                 <NuxtLink
                   :to="`/app/repos/${encodeURIComponent(repo.id)}`"
-                  class="text-ink-900 hover:text-brand-600 focus-visible:ring-brand-500 rounded-[var(--radius-control)] font-mono text-xs font-medium underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+                  class="text-brand-600 hover:text-brand-700 focus-visible:ring-brand-500 rounded-[var(--radius-control)] font-mono text-xs font-medium underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
                 >
                   {{ repo.fullName }}
                 </NuxtLink>
               </td>
-              <td class="text-ink-600 px-4 py-3 font-mono text-xs">{{ repo.defaultBranch }}</td>
-              <td class="text-ink-700 px-4 py-3 text-xs capitalize">{{ repo.visibility }}</td>
-              <td class="text-ink-600 px-4 py-3 text-xs tabular-nums">
+              <td class="text-ink-600 px-5 py-3 font-mono text-xs">{{ repo.defaultBranch }}</td>
+              <td class="text-ink-700 px-5 py-3 text-xs capitalize">{{ repo.visibility }}</td>
+              <td class="text-ink-500 px-5 py-3 font-mono text-xs tabular-nums">
                 {{ formatTimestamp(repo.connectedAt) }}
               </td>
-              <td class="px-4 py-3 text-right">
+              <td class="px-5 py-3 text-right">
                 <NuxtLink
                   :to="`/app/repos/${encodeURIComponent(repo.id)}`"
                   class="text-ink-600 hover:text-ink-900 focus-visible:ring-brand-500 rounded-[var(--radius-control)] px-2 py-1 text-xs font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"

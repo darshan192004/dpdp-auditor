@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 
-import PageHeader from '~/components/shell/PageHeader.vue';
+import DashboardPageHeader from '~/components/dashboard/DashboardPageHeader.vue';
 import ErrorState from '~/components/ui/ErrorState.vue';
 import {
   API_KEY_NAME_MAX,
@@ -228,7 +228,10 @@ function scopeList(scopes: string[]): string {
 
 <template>
   <div class="space-y-5">
-    <PageHeader title="API keys" :breadcrumbs="[{ label: 'Settings' }, { label: 'API keys' }]" />
+    <DashboardPageHeader
+      title="API keys"
+      subtitle="Scoped keys for CI tools and scripts that trigger scans or read results."
+    />
 
     <ErrorState
       v-if="loadError"
@@ -259,12 +262,14 @@ function scopeList(scopes: string[]): string {
 
       <section
         aria-labelledby="api-keys-heading"
-        class="bg-surface overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-card)]"
+        class="bg-surface border-ink-200 overflow-hidden rounded-[var(--radius-card)] border shadow-[var(--shadow-card)]"
       >
         <div
-          class="border-ink-200 flex flex-wrap items-baseline justify-between gap-2 border-b px-4 py-3"
+          class="border-ink-200 flex flex-wrap items-baseline justify-between gap-2 border-b px-5 py-4"
         >
-          <h2 id="api-keys-heading" class="text-ink-900 text-sm font-semibold">API keys</h2>
+          <h2 id="api-keys-heading" class="text-ink-900 text-lg font-semibold tracking-tight">
+            API keys
+          </h2>
           <button
             type="button"
             :disabled="pending"
@@ -292,7 +297,7 @@ function scopeList(scopes: string[]): string {
               API keys, their scopes, expiry, and last use
             </caption>
             <thead
-              class="text-ink-400 border-ink-200 border-b font-mono text-xs tracking-widest uppercase"
+              class="bg-surface-raised text-ink-500 border-ink-200 border-b font-mono text-[11px] tracking-wider uppercase"
             >
               <tr>
                 <th scope="col" class="px-4 py-2 font-medium">Name</th>
@@ -393,7 +398,7 @@ function scopeList(scopes: string[]): string {
     >
       <div
         ref="panel"
-        class="bg-surface max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[var(--radius-card)] shadow-[var(--shadow-modal)]"
+        class="bg-surface border-ink-200 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[var(--radius-card)] border shadow-[var(--shadow-modal)]"
       >
         <div class="border-ink-200 flex items-center justify-between gap-3 border-b px-4 py-3">
           <h2

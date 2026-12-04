@@ -88,7 +88,7 @@ onBeforeUnmount(() => {
 <template>
   <section
     aria-labelledby="progress-heading"
-    class="bg-surface rounded-[var(--radius-card)] p-5 shadow-[var(--shadow-card)]"
+    class="bg-surface border-ink-200 rounded-[var(--radius-card)] border p-5 shadow-[var(--shadow-card)]"
   >
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div>

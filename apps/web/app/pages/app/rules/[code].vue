@@ -64,11 +64,11 @@ const loadError = computed(() => {
       <div class="min-w-0 space-y-5">
         <section
           aria-labelledby="obligation-heading"
-          class="bg-surface rounded-[var(--radius-card)] px-4 py-4 shadow-[var(--shadow-card)]"
+          class="bg-surface border-ink-200 rounded-[var(--radius-card)] border p-5 shadow-[var(--shadow-card)]"
         >
           <h2
             id="obligation-heading"
-            class="text-ink-500 text-xs font-medium tracking-wide uppercase"
+            class="text-ink-500 font-mono text-[11px] font-medium tracking-wider uppercase"
           >
             What the law asks
           </h2>
@@ -78,7 +78,7 @@ const loadError = computed(() => {
 
         <section aria-labelledby="mappings-heading" class="space-y-2">
           <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="mappings-heading" class="text-ink-900 text-sm font-semibold">
+            <h2 id="mappings-heading" class="text-ink-900 text-lg font-semibold tracking-tight">
               Scanner evidence
             </h2>
             <p class="text-ink-500 text-xs tabular-nums">
@@ -93,11 +93,11 @@ const loadError = computed(() => {
 
         <section
           aria-labelledby="remediation-heading"
-          class="bg-surface rounded-[var(--radius-card)] px-4 py-4 shadow-[var(--shadow-card)]"
+          class="bg-surface border-ink-200 rounded-[var(--radius-card)] border p-5 shadow-[var(--shadow-card)]"
         >
           <h2
             id="remediation-heading"
-            class="text-ink-900 flex items-center gap-1.5 text-sm font-semibold"
+            class="text-ink-900 flex items-center gap-1.5 text-lg font-semibold tracking-tight"
           >
             <AppIcon name="lightbulb" :size="15" class="text-ink-400" />
             How to fix it
@@ -108,7 +108,7 @@ const loadError = computed(() => {
 
       <aside aria-label="Control metadata" class="space-y-3">
         <dl
-          class="divide-ink-200 bg-surface divide-y rounded-[var(--radius-card)] text-sm shadow-[var(--shadow-card)]"
+          class="divide-ink-200 bg-surface border-ink-200 divide-y rounded-[var(--radius-card)] border text-sm shadow-[var(--shadow-card)]"
         >
           <div class="px-4 py-2.5">
             <dt class="text-ink-500 text-xs">Control code</dt>
@@ -152,7 +152,7 @@ const loadError = computed(() => {
 
         <p
           v-if="!rule.scored"
-          class="bg-surface-raised text-ink-600 rounded-[var(--radius-card)] px-4 py-3 text-xs"
+          class="border-ink-200 bg-surface-raised text-ink-600 rounded-[var(--radius-card)] border px-4 py-3 text-xs"
         >
           This control is listed for completeness but does not move the score.
         </p>
