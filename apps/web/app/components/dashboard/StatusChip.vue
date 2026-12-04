@@ -4,14 +4,14 @@ import { SCAN_STATUS_LABELS, type ScanStatus } from '~~/shared/scan';
 defineProps<{ status: ScanStatus }>();
 
 const TONES: Record<ScanStatus, string> = {
-  queued: 'bg-ink-100 text-ink-600',
-  cloning: 'bg-brand-100 text-brand-500',
-  scanning: 'bg-brand-100 text-brand-500',
-  mapping: 'bg-brand-100 text-brand-500',
-  completed: 'bg-status-compliant-bg text-status-compliant-text',
-  failed: 'bg-risk-critical-bg text-risk-critical-text',
-  cancelled: 'bg-ink-100 text-ink-500',
-  expired: 'bg-ink-100 text-ink-500',
+  queued: 'border-ink-200 bg-ink-100 text-ink-600',
+  cloning: 'border-brand-100 bg-brand-50 text-brand-700',
+  scanning: 'border-brand-100 bg-brand-50 text-brand-700',
+  mapping: 'border-brand-100 bg-brand-50 text-brand-700',
+  completed: 'border-status-compliant-border bg-status-compliant-bg text-status-compliant-text',
+  failed: 'border-risk-critical-border bg-risk-critical-bg text-risk-critical-text',
+  cancelled: 'border-ink-200 bg-ink-100 text-ink-500',
+  expired: 'border-ink-200 bg-ink-100 text-ink-500',
 };
 </script>
 
@@ -19,7 +19,7 @@ const TONES: Record<ScanStatus, string> = {
   <span
     :data-status="status"
     :class="TONES[status]"
-    class="rounded-[var(--radius-pill)] px-2 py-1 font-mono text-[11px] whitespace-nowrap"
+    class="inline-flex items-center rounded-[var(--radius-pill)] border px-2 py-1 font-mono text-[11px] font-medium tracking-wide whitespace-nowrap uppercase"
   >
     {{ SCAN_STATUS_LABELS[status] }}
   </span>

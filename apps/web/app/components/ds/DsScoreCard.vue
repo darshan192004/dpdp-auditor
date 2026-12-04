@@ -10,19 +10,22 @@ defineProps<{
 </script>
 
 <template>
-  <div class="bg-surface rounded-[var(--radius-card)] p-4 shadow-[var(--shadow-card)]">
-    <div class="flex items-end gap-4">
+  <div
+    class="bg-surface border-ink-200 rounded-[var(--radius-card)] border p-5 shadow-[var(--shadow-card)] lg:p-6"
+  >
+    <p class="text-ink-500 font-mono text-[11px] tracking-[0.08em] uppercase">Readiness score</p>
+    <div class="mt-3 flex flex-wrap items-end gap-3">
       <span class="score-value text-ink-900 text-4xl leading-none font-semibold tabular-nums">
         {{ score === null ? '—' : score.toFixed(1) }}
       </span>
       <DsBadge :tone="coverage === 'full' ? 'low' : 'medium'">{{ grade ?? '-' }}</DsBadge>
-      <span class="text-ink-400 font-mono text-xs">coverage: {{ coverage }}</span>
+      <span class="text-ink-500 font-mono text-xs">coverage: {{ coverage }}</span>
     </div>
     <NuxtLink
       :to="findingsHref"
-      class="text-brand-500 mt-3 inline-block font-mono text-xs hover:underline"
+      class="text-brand-600 focus-visible:ring-brand-500 mt-4 inline-block rounded-[var(--radius-control)] font-mono text-xs hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
     >
-      How was this score computed?
+      How is this score computed?
     </NuxtLink>
   </div>
 </template>
