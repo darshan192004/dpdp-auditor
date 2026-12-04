@@ -260,6 +260,24 @@ describe('inventoryEvidence', () => {
     expect(evidence.some((item) => item.controlCode === 'DPDPA-8.4-BACKUP-01')).toBe(false);
   });
 
+  it("does not activate an absence rule from a prefix signal's own detector", () => {
+    const ownDetectorRules: InventoryRule[] = [
+      {
+        controlCode: 'DPDPA-8.4-COOKIE-01',
+        detector: 'cookie_scan',
+        token: 'cookie_notice',
+        mode: 'absence',
+        confidence: 'inferred',
+      },
+    ];
+    const evidence = inventoryEvidence({
+      report: needReport('cookie.google_analytics', 'cookie_scan'),
+      rules: ownDetectorRules,
+      detectorStatuses: { cookie_scan: 'completed' },
+    });
+    expect(evidence).toEqual([]);
+  });
+
   it('credits a present absence-mode safeguard as positive evidence', () => {
     const absenceRules: InventoryRule[] = [
       {

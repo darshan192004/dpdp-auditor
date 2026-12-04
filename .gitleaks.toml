@@ -1,21 +1,37 @@
 [extend]
 useDefault = true
 
+# `condition = "AND"` makes the path and the match-text regex both required, and
+# `targetRules` keeps the exemption from widening to every rule that fires in
+# the file. That way a different secret added to the same path still fails.
 [[allowlists]]
-description = "docs/api.md contains documented placeholder values (example Idempotency-Key UUIDs, example dpk_live_ key) required verbatim by the spec; scoped to this path only so real leaks elsewhere still fail"
+description = "docs/api.md documents placeholder Idempotency-Key UUIDs and one example dpk_live_ key required verbatim by the spec; only those exact values are exempt, so a real secret added to the file still fails"
 paths = ['''docs/api\.md$''']
+regexes = ['''6f0c2f1e-7a3b-4c8d-9e10-1a2b3c4d5e6f''', '''3d1b4a2c-5e6f-4a7b-8c9d-0e1f2a3b4c5d''', '''dpk_live_7f3a9c2e1b4d6f8a0c3e5b7d9f1a2c4e''']
+condition = "AND"
+regexTarget = "match"
+targetRules = ['''generic-api-key''']
 
 [[allowlists]]
-description = "docs/fingerprint-spec.md pins the obviously-fake example AWS key AKIA1234567890ABCDEF verbatim as a conformance-vector input (changing it would change the pinned sha256 vectors); allowed for that exact string on that exact path only"
+description = "docs/fingerprint-spec.md pins the obviously-fake example AWS key AKIA1234567890ABCDEF verbatim as a conformance-vector input (changing it would change the pinned sha256 vectors); only that exact value is exempt"
 paths = ['''docs/fingerprint-spec\.md$''']
-regexAllowed = ['''AKIA1234567890ABCDEF''']
+regexes = ['''AKIA1234567890ABCDEF''']
+condition = "AND"
+regexTarget = "match"
+targetRules = ['''generic-api-key''', '''aws-access-token''']
 
 [[allowlists]]
-description = "tests/golden-repos/leaked-aws-key pins a fake AWS key so the Phase 4 golden runner can assert gitleaks aws-access-token detection; allowed for that exact string in that fixture directory only so real leaks elsewhere still fail. CI suppression only — the golden runner must scan with an explicit default config, not this file"
+description = "tests/golden-repos/leaked-aws-key pins a fake AWS key so the Phase 4 golden runner can assert gitleaks aws-access-token detection; only that exact fixture value is exempt. CI suppression only — the golden runner must scan with an explicit default config, not this file"
 paths = ['''tests/golden-repos/leaked-aws-key/''']
-regexAllowed = ['''AKIAABCDEFGHIJKLMNOP''']
+regexes = ['''AKIAABCDEFGHIJKLMNOP''']
+condition = "AND"
+regexTarget = "match"
+targetRules = ['''aws-access-token''']
 
 [[allowlists]]
-description = "apps/scan-runner/src/scan_runner/dpdp_inventory/consenti_patterns.py pins the public LinkedIn cookie name UserMatchHistory verbatim from upstream pattern data; it is a well-known browser cookie identifier, not a credential; allowed for that exact string on that exact path only so real leaks elsewhere still fail"
+description = "apps/scan-runner/src/scan_runner/dpdp_inventory/consenti_patterns.py pins the public LinkedIn cookie name UserMatchHistory verbatim from upstream pattern data; it is a well-known browser cookie identifier, not a credential, and only that exact match on that path is exempt"
 paths = ['''apps/scan-runner/src/scan_runner/dpdp_inventory/consenti_patterns\.py$''']
-regexAllowed = ['''UserMatchHistory''']
+regexes = ['''UserMatchHistory''']
+condition = "AND"
+regexTarget = "match"
+targetRules = ['''linkedin-client-secret''']
