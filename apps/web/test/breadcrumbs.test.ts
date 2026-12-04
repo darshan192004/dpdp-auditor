@@ -24,7 +24,7 @@ describe('breadcrumbsFor', () => {
     expect(breadcrumbsFor('/app/readiness/gaps')).toEqual([
       { label: 'Overview', to: '/app' },
       { label: 'Readiness', to: '/app/readiness/inventory' },
-      { label: 'Compliance Gaps' },
+      { label: 'Gaps found' },
     ]);
   });
 });

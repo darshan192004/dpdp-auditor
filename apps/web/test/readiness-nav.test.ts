@@ -24,7 +24,7 @@ describe('readiness navigation', () => {
   it('names every readiness page in the breadcrumb', () => {
     for (const [path, label] of [
       ['/app/readiness/inventory', 'Data Inventory'],
-      ['/app/readiness/gaps', 'Compliance Gaps'],
+      ['/app/readiness/gaps', 'Gaps found'],
       ['/app/readiness/fix-plan', 'Fix Plan'],
       ['/app/readiness/attestations', 'Attestations'],
       ['/app/readiness/exports', 'Exports'],

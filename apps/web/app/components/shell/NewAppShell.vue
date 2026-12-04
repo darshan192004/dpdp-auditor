@@ -1,14 +1,37 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 
+import CommandPalette from '~/components/motion/CommandPalette.vue';
+import type { PaletteItem } from '~/components/motion/palette';
 import ConsoleSidebar from '~/components/shell/ConsoleSidebar.vue';
 import AppIcon from '~/components/ui/AppIcon.vue';
 import DsBreadcrumb from '~/components/ds/DsBreadcrumb.vue';
 import DsToastHost from '~/components/ds/DsToastHost.vue';
 import { breadcrumbsFor } from '~/utils/breadcrumbs';
+import { APP_COMMANDS } from '~/utils/commands';
 
 const route = useRoute();
 const crumbs = computed(() => breadcrumbsFor(route.path));
+
+/** The 21st-style quick switcher stays presentational: data in, events out. */
+const paletteItems: readonly PaletteItem[] = APP_COMMANDS.map(({ id, label, to, hint }) => ({
+  id,
+  label,
+  href: to,
+  ...(hint === undefined ? {} : { hint }),
+}));
+const paletteOpen = ref(false);
+
+async function onPaletteNavigate(item: PaletteItem): Promise<void> {
+  await navigateTo(item.href);
+}
+
+function onCommandKeydown(event: KeyboardEvent): void {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault();
+    paletteOpen.value = !paletteOpen.value;
+  }
+}
 
 // The rail stays put while the document scrolls; the hamburger collapses it at
 // any width. Below lg the rail becomes a drawer so narrow screens keep their
@@ -44,12 +67,21 @@ onMounted(() => {
   media = window.matchMedia('(min-width: 1024px)');
   media.addEventListener('change', syncBreakpoint);
   window.addEventListener('keydown', onGlobalKeydown);
+  window.addEventListener('keydown', onCommandKeydown);
 });
 
 onUnmounted(() => {
   media?.removeEventListener('change', syncBreakpoint);
   window.removeEventListener('keydown', onGlobalKeydown);
+  window.removeEventListener('keydown', onCommandKeydown);
 });
+
+watch(
+  () => route.fullPath,
+  () => {
+    paletteOpen.value = false;
+  },
+);
 
 const navOpen = computed(() => (isDesktop.value ? desktopOpen.value : mobileOpen.value));
 
@@ -121,31 +153,61 @@ watch(mobileOpen, async (open) => {
 
     <div :inert="mobileOpen" class="flex min-h-screen" :class="desktopOpen ? 'lg:pl-64' : ''">
       <div class="flex min-w-0 flex-1 flex-col">
-        <header class="border-ink-200 bg-canvas sticky top-0 z-20 border-b px-4 py-3 lg:px-6">
-          <div class="flex items-center gap-3">
-            <button
-              ref="hamburger"
-              type="button"
-              class="border-ink-300 hover:bg-surface-raised inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] border transition-colors duration-[var(--motion-fast)]"
-              :aria-label="navOpen ? 'Close navigation' : 'Open navigation'"
-              :aria-expanded="navOpen"
-              @click="toggleNav"
-            >
-              <AppIcon :name="navOpen ? 'x' : 'menu'" :size="18" />
-            </button>
-            <NuxtLink to="/app" class="text-brand-500 font-mono text-sm lg:hidden">
-              DPDPA / CONSOLE
-            </NuxtLink>
+        <header
+          class="border-ink-200 bg-surface/90 sticky top-0 z-20 flex min-h-16 items-center gap-3 border-b px-4 backdrop-blur-md lg:px-8"
+        >
+          <button
+            ref="hamburger"
+            type="button"
+            class="border-ink-200 hover:bg-surface-raised inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-control)] border transition-colors duration-[var(--motion-fast)]"
+            :aria-label="navOpen ? 'Close navigation' : 'Open navigation'"
+            :aria-expanded="navOpen"
+            @click="toggleNav"
+          >
+            <AppIcon :name="navOpen ? 'x' : 'menu'" :size="18" />
+          </button>
+          <NuxtLink
+            to="/app"
+            class="text-brand-600 font-mono text-xs tracking-wider uppercase lg:hidden"
+          >
+            DPDPA / Console
+          </NuxtLink>
+          <div class="hidden min-w-0 sm:block">
             <DsBreadcrumb :crumbs="crumbs" />
           </div>
+          <button
+            type="button"
+            class="border-ink-200 bg-surface-raised hover:border-ink-300 focus-visible:ring-brand-500 text-ink-500 ml-auto inline-flex h-10 w-10 shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] border transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none sm:w-56 sm:justify-start sm:px-3"
+            aria-label="Open command palette"
+            aria-keyshortcuts="Meta+K Control+K"
+            @click="paletteOpen = true"
+          >
+            <AppIcon name="search" :size="16" />
+            <span class="hidden text-sm sm:inline">Search pages</span>
+            <kbd
+              class="border-ink-300 bg-surface text-ink-600 ml-auto hidden rounded-[4px] border px-1.5 py-0.5 font-mono text-[10px] sm:inline"
+            >
+              ⌘K
+            </kbd>
+          </button>
         </header>
 
-        <main id="main" tabindex="-1" class="min-w-0 flex-1 px-4 py-6 lg:px-6">
+        <main
+          id="main"
+          tabindex="-1"
+          class="mx-auto w-full max-w-[1320px] min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
+        >
           <slot />
         </main>
       </div>
     </div>
 
+    <CommandPalette
+      :open="paletteOpen"
+      :items="paletteItems"
+      @close="paletteOpen = false"
+      @navigate="onPaletteNavigate"
+    />
     <DsToastHost />
   </div>
 </template>

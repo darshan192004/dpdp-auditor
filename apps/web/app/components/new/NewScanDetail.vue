@@ -186,7 +186,7 @@ async function openReport(): Promise<void> {
             :to="`/app/readiness/gaps?scanId=${scan.id}`"
             class="border-ink-300 rounded-[var(--radius-control)] border px-3 py-1.5 text-sm"
           >
-            Compliance Gaps
+            Gaps found
           </NuxtLink>
           <NuxtLink
             :to="`/app/readiness/fix-plan?scanId=${scan.id}`"
@@ -391,7 +391,7 @@ async function openReport(): Promise<void> {
           },
           {
             id: 'gaps',
-            label: 'Compliance Gaps',
+            label: 'Gaps found',
             href: `/app/readiness/gaps?scanId=${scan.id}`,
           },
           {
