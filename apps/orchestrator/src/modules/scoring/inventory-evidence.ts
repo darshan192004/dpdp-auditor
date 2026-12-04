@@ -61,10 +61,16 @@ function eligibleDetectors(signals: readonly InventorySignalLike[]): Set<string>
   const detectors = new Set<string>();
   for (const signal of signals) {
     if (!isNeedSignal(signal)) continue;
-    detectors.add(signal.detector);
-    // Any data-principal-facing surface (PII field, consent gate, notice link)
-    // makes a missing grievance/withdrawal mechanism a cited gap.
-    if (isBaseNeedSignal(signal)) detectors.add('mechanism_scan');
+    if (isBaseNeedSignal(signal)) {
+      // Any data-principal-facing surface (PII field, consent gate, notice
+      // link) makes a missing grievance/withdrawal mechanism a cited gap.
+      detectors.add(signal.detector);
+      detectors.add('mechanism_scan');
+      continue;
+    }
+    // Prefix-scoped needs activate only the detectors named by NEED_SCOPE. Let
+    // the signal's own detector through here and a future absence rule could
+    // become reachable without a deliberate mapping entry.
     for (const [prefix, scoped] of Object.entries(NEED_SCOPE)) {
       if (signal.token.startsWith(prefix)) {
         for (const detector of scoped) detectors.add(detector);

@@ -11,4 +11,5 @@ export * from './golden-manifest';
 export * from './budgets';
 export * from './slo';
 export * from './readiness';
+export * from './report-read-model';
 export * from './pack-v2';

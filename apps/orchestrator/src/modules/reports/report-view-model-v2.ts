@@ -1,16 +1,7 @@
+import { REPORT_V2_SECTION_IDS } from '@dpdpa/contracts';
 import type { ReportTemplateModel } from './report-template.js';
 
-export const REPORT_V2_SECTION_IDS = [
-  'executive_summary',
-  'gaps_by_section',
-  'evidence_of_safeguards',
-  'could_not_determine',
-  'data_inventory_summary',
-  'fix_plan',
-  'methodology',
-  'limitations',
-  'disclaimer',
-] as const;
+export { REPORT_V2_SECTION_IDS };
 
 export interface ReportV2ControlResult {
   controlCode: string;

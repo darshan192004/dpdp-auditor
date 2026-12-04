@@ -37,12 +37,6 @@ const DISCLAIMER =
   'including notices, consents, contracts, and processing purposes. Customers must validate ' +
   'findings with qualified counsel.';
 
-const METHODOLOGY =
-  'Scores are derived from the signed DPDPA rule pack. Each applicable control contributes its ' +
-  'weight to its section; a section score is the share of applicable weight without an active ' +
-  'finding. The overall score is the weighted mean of assessed sections. A scan with incomplete ' +
-  'scanner coverage reports a provisional score and withholds the grade.';
-
 /** Full report view model (api.md 10.6) for the HTML preview route. */
 export function fixtureReportViewModel(scan: ScanDetail) {
   return {
@@ -75,28 +69,8 @@ export function fixtureReportViewModel(scan: ScanDetail) {
       scannerVersions: scan.scannerVersions,
       rulePackVersion: scan.rulePackVersion,
       scoringVersion: 'scoring-2.0.0',
-      assessment: {
-        score: scan.score,
-        evidenceCoverage: 0,
-        openGaps: 1,
-        verdictCounts: { UNKNOWN: 1 },
-        unknownControls: ['DPDPA-9-CHILD-01'],
-        detectorStatuses: {
-          semgrep: 'completed',
-          checkov: 'completed',
-          gitleaks: 'completed',
-        },
-        gradeWithheldReason: 'insufficient_evidence',
-        consentGatingRatio: 0.75,
-      },
       timestamps: scan.timestamps,
     },
-    methodology: {
-      scoringVersion: 'scoring-2.0.0',
-      rulePackVersion: scan.rulePackVersion,
-      summary: METHODOLOGY,
-    },
-    disclaimer: DISCLAIMER,
     generatedAt: '2026-11-04T10:05:06.342Z',
     scoringVersion: 'scoring-2.0.0',
     sections: [

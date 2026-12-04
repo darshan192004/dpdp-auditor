@@ -315,14 +315,15 @@ export class ScansService {
 
     const input = completeScanSchema.parse(raw);
     // The runner bounds signals per fact and leaves the flat list empty; read
-    // models consume the flat list, so flatten the facts before persisting.
+    // models consume the flat list, so merge both shapes before persisting. A
+    // client that sends only flat signals must not lose accepted evidence.
     const inventory = input.inventory
       ? {
           ...input.inventory,
-          signals: dedupeSignals(input.inventory.facts.flatMap((fact) => fact.signals)).slice(
-            0,
-            2000,
-          ),
+          signals: dedupeSignals([
+            ...input.inventory.signals,
+            ...input.inventory.facts.flatMap((fact) => fact.signals),
+          ]).slice(0, 2000),
         }
       : undefined;
     const storedFacts = inventory

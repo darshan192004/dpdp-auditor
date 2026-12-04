@@ -914,6 +914,59 @@ describe('ScansService.complete', () => {
       normalised,
     );
   });
+
+  it('keeps accepted flat inventory signals alongside fact signals', async () => {
+    const { service, scans, scoring, tx } = make();
+    const factSignal = {
+      detector: 'schema_scan',
+      kind: 'config' as const,
+      path: 'model.py',
+      line: 4,
+      token: 'audit_log',
+    };
+    const flatSignal = {
+      detector: 'form_scan',
+      kind: 'field' as const,
+      path: 'form.html',
+      line: 10,
+      token: 'consent_gate',
+    };
+    const inventory = {
+      inventoryVersion: 'inventory-1.0.0' as const,
+      facts: [
+        {
+          key: 'schema_scan' as const,
+          signals: [factSignal],
+          detectedAt: '2026-11-27T00:00:00Z',
+        },
+      ],
+      signals: [flatSignal],
+      detectorStatuses: {
+        schema_scan: 'completed' as const,
+        form_scan: 'completed' as const,
+      },
+    };
+    // A client may send only the flat list; accepted evidence must survive the
+    // merge with per-fact signals instead of being dropped.
+    const normalised = { ...inventory, signals: [flatSignal, factSignal] };
+
+    await service.complete(ORG_ID, SCAN_ID, { ...COMPLETION, inventory });
+
+    expect(scans.update).toHaveBeenCalledWith(
+      SCAN_ID,
+      expect.objectContaining({
+        facts: expect.objectContaining({ inventory: normalised }),
+      }),
+      expect.anything(),
+    );
+    expect(scoring.mapAndScore).toHaveBeenCalledWith(
+      expect.objectContaining({ id: SCAN_ID }),
+      expect.anything(),
+      expect.anything(),
+      tx,
+      normalised,
+    );
+  });
 });
 
 describe('ScansService.rescore (P4-24)', () => {
