@@ -32,27 +32,29 @@ const visible = computed(() => {
 <template>
   <div class="min-w-0">
     <DashboardPageHeader title="Rules" subtitle="DPDP controls and their scanner mappings." />
-    <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)]">
+    <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,240px)_minmax(0,1fr)]">
       <SectionNav :sections="sections" :active="section" :scanner="null" />
       <div class="min-w-0">
-        <label for="rule-search" class="text-ink-500 mb-1.5 block text-xs font-medium">
-          Search controls
-        </label>
-        <input
-          id="rule-search"
-          v-model="query"
-          data-rule-search
-          type="search"
-          aria-label="Search controls"
-          placeholder="Search code or title"
-          class="bg-surface-raised text-ink-900 border-ink-300 w-full rounded-[var(--radius-control)] px-3 py-2 text-sm"
-        />
+        <div class="relative">
+          <label for="rule-search" class="text-ink-500 mb-1.5 block text-xs font-medium">
+            Search controls
+          </label>
+          <input
+            id="rule-search"
+            v-model="query"
+            data-rule-search
+            type="search"
+            aria-label="Search controls"
+            placeholder="Search code or title"
+            class="bg-surface text-ink-900 border-ink-300 placeholder:text-ink-500 focus:border-brand-500 focus:ring-brand-100 w-full rounded-[var(--radius-control)] border px-3 py-2 text-sm transition-shadow duration-[var(--motion-fast)] focus:ring-3 focus:outline-none"
+          />
+        </div>
         <DsEmptyState
           v-if="!loading && !error && visible.length === 0"
           title="No rules found"
           class="mt-6"
         />
-        <p v-else-if="loading" role="status" class="text-ink-400 mt-6 text-sm">Loading rules…</p>
+        <p v-else-if="loading" role="status" class="text-ink-500 mt-6 text-sm">Loading rules…</p>
         <p v-else-if="error" role="alert" class="text-risk-critical-text mt-6 text-sm">
           {{ error }}
         </p>

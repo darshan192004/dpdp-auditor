@@ -60,13 +60,15 @@ const counts = computed(() => ({
       subtitle="Every finding carries evidence, a DPDP mapping and a fix."
     >
       <template #actions>
-        <span class="text-ink-400 font-mono text-xs">{{ pagination.totalItems }} total</span>
+        <span class="text-ink-500 font-mono text-xs">{{ pagination.totalItems }} total</span>
       </template>
     </DashboardPageHeader>
 
-    <div class="bg-surface rounded-[var(--radius-card)] p-4 shadow-[var(--shadow-card)]">
+    <div
+      class="bg-surface border-ink-200 rounded-[var(--radius-card)] border p-4 shadow-[var(--shadow-card)]"
+    >
       <SeverityBar :counts="counts" />
-      <p v-if="selected" class="text-ink-400 mt-2 font-mono text-xs">
+      <p v-if="selected" class="text-ink-500 mt-2 font-mono text-xs">
         Selected evidence · {{ selected.evidence.hash }}
       </p>
     </div>
