@@ -32,7 +32,7 @@ function width(key: keyof ScanCounts): string {
 <template>
   <div data-testid="severity-bar">
     <div
-      class="bg-ink-200 flex h-2 overflow-hidden rounded-[var(--radius-pill)]"
+      class="bg-surface-raised flex h-3 overflow-hidden rounded-[var(--radius-pill)]"
       role="img"
       :aria-label="
         hasCounts ? `${counts?.total} findings by severity` : 'Findings not available yet'
@@ -45,13 +45,18 @@ function width(key: keyof ScanCounts): string {
         :style="{ width: width(level.key) }"
       />
     </div>
-    <p class="text-ink-400 mt-2 font-mono text-xs">
+    <p class="text-ink-500 mt-3 font-mono text-xs">
       {{ hasCounts ? `${counts?.total} total findings` : 'Findings not available yet' }}
     </p>
-    <dl class="mt-3 grid grid-cols-5 gap-2">
-      <div v-for="level in LEVELS" :key="level.key">
-        <dt class="text-ink-400 font-mono text-[10px] tracking-wider uppercase">{{ level.key }}</dt>
-        <dd class="text-sm tabular-nums">{{ value(level.key) }}</dd>
+    <dl class="mt-4 space-y-2">
+      <div v-for="level in LEVELS" :key="level.key" class="flex items-center justify-between gap-3">
+        <dt class="flex items-center gap-2">
+          <span class="h-2 w-2 rounded-full" :class="level.tone" aria-hidden="true" />
+          <span class="text-ink-600 font-mono text-[11px] tracking-wider uppercase">
+            {{ level.key }}
+          </span>
+        </dt>
+        <dd class="text-ink-900 font-mono text-sm tabular-nums">{{ value(level.key) }}</dd>
       </div>
     </dl>
   </div>

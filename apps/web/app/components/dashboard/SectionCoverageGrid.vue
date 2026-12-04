@@ -5,36 +5,53 @@ defineProps<{
 }>();
 
 const TONES: Record<State, string> = {
-  ready: 'border-status-compliant-border text-status-compliant-text bg-status-compliant-bg',
-  partial: 'border-status-partial-border text-status-partial-text bg-status-partial-bg',
-  at_risk:
-    'border-status-noncompliant-border text-status-noncompliant-text bg-status-noncompliant-bg',
+  ready: 'border-status-compliant-border bg-status-compliant-bg',
+  partial: 'border-status-partial-border bg-status-partial-bg',
+  at_risk: 'border-status-noncompliant-border bg-status-noncompliant-bg',
+};
+const BADGES: Record<State, string> = {
+  ready: 'text-status-compliant-text',
+  partial: 'text-status-partial-text',
+  at_risk: 'text-status-noncompliant-text',
 };
 const LABELS: Record<State, string> = { ready: 'READY', partial: 'PARTIAL', at_risk: 'AT RISK' };
 </script>
 
 <template>
-  <section aria-labelledby="section-coverage-heading" class="min-w-0">
-    <h2
-      id="section-coverage-heading"
-      class="text-ink-400 mb-3 font-mono text-xs tracking-widest uppercase"
-    >
-      DPDP section readiness
-    </h2>
-    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+  <section
+    aria-labelledby="section-coverage-heading"
+    class="bg-surface border-ink-200 min-w-0 rounded-[var(--radius-card)] border p-5 shadow-[var(--shadow-card)] lg:p-6"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 id="section-coverage-heading" class="text-ink-900 text-lg font-semibold tracking-tight">
+        DPDP section readiness
+      </h2>
+      <span class="text-ink-500 font-mono text-xs">{{ sections.length }} sections</span>
+    </div>
+    <div class="mt-4 grid gap-3 sm:grid-cols-2">
       <article
         v-for="section in sections"
         :key="section.code"
         :class="TONES[section.state]"
-        class="rounded-[var(--radius-card)] border p-4"
+        class="rounded-[var(--radius-control)] border px-4 py-3"
       >
-        <p class="font-mono text-xs">{{ section.code }}</p>
-        <p class="text-ink-900 mt-2 text-sm font-medium">{{ section.title }}</p>
-        <p class="mt-3 font-mono text-[11px]">{{ LABELS[section.state] }}</p>
-        <p class="text-ink-400 mt-1 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-ink-600 font-mono text-xs">{{ section.code }}</p>
+          <p
+            :class="BADGES[section.state]"
+            class="font-mono text-[10px] font-medium tracking-wider"
+          >
+            {{ LABELS[section.state] }}
+          </p>
+        </div>
+        <p class="text-ink-900 mt-1.5 text-sm font-medium">{{ section.title }}</p>
+        <p class="text-ink-500 mt-1 text-xs">
           {{ section.controls }} {{ section.controls === 1 ? 'control' : 'controls' }}
         </p>
       </article>
     </div>
+    <p v-if="sections.length === 0" class="text-ink-500 mt-4 text-sm">
+      No sections are available for this catalog yet.
+    </p>
   </section>
 </template>
