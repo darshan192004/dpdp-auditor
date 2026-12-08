@@ -19,7 +19,9 @@ import ScoreCard from '~/components/scan/ScoreCard.vue';
 import SectionBreakdown from '~/components/scan/SectionBreakdown.vue';
 import {
   coverageFor,
+  formatTimestamp,
   isTerminalStatus,
+  scannerProgress,
   scanSections,
   type ScanDetail as ScanDetailView,
 } from '~~/shared/scan';
@@ -42,6 +44,20 @@ const running = computed(() => props.scan !== null && !isTerminalStatus(props.sc
 const sections = computed(() =>
   props.scan === null ? [] : scanSections(props.scan.sectionScores),
 );
+const scannerRows = computed(() =>
+  props.scan === null ? [] : scannerProgress(props.scan.coverage),
+);
+const headerSubtitle = computed(() => {
+  if (props.scan === null) return 'Scan detail and evidence trail.';
+  const scan = props.scan;
+  const parts = [`Branch: ${scan.ref}`];
+  if (scan.commitSha) parts.push(`Commit: ${scan.commitSha.slice(0, 7)}`);
+  const audited =
+    scan.timestamps.completedAt ?? scan.timestamps.startedAt ?? scan.timestamps.queuedAt;
+  parts.push(`Audited: ${formatTimestamp(audited)}`);
+  if (scan.rulePackVersion) parts.push(`Rule pack: ${scan.rulePackVersion}`);
+  return parts.join(' · ');
+});
 const paletteOpen = ref(false);
 const legacy = computed(() => props.scan?.scoringVersion === '1.0.0');
 const assessment = computed(() => props.scan?.assessment ?? null);
@@ -105,7 +121,24 @@ const coverageBannerNote = computed(
     coverage.value.note ?? (detectorNote.value ? 'Detector status recorded for this scan.' : null),
 );
 const actionClass =
-  'inline-flex items-center rounded-[var(--radius-control)] border border-ink-200 bg-surface px-3 py-1.5 text-sm text-ink-600 transition-colors duration-[var(--motion-fast)] hover:border-ink-300 hover:text-ink-900 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none';
+  'inline-flex items-center rounded-[var(--radius-control)] border border-outline-strong bg-surface text-on-surface px-3 py-1.5 text-body-sm transition-colors duration-[var(--motion-fast)] hover:bg-surface-secondary focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 focus-visible:outline-none';
+const primaryActionClass =
+  'inline-flex items-center gap-2 rounded-[var(--radius-control)] bg-primary text-on-primary px-4 py-2 text-label-lg transition-colors duration-[var(--motion-fast)] hover:bg-primary-slate focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60';
+const secondaryLinks = computed(() => {
+  if (props.scan === null) return [];
+  return [
+    { label: 'Coverage', href: `/app/scans/${props.scan.id}/coverage` },
+    { label: 'Remediation', href: `/app/scans/${props.scan.id}/remediation` },
+    {
+      label: 'Attestations',
+      href: `/app/readiness/attestations?repoId=${props.scan.repository.id}`,
+    },
+    { label: 'Data Inventory', href: `/app/readiness/inventory?scanId=${props.scan.id}` },
+    { label: 'Gaps found', href: `/app/readiness/gaps?scanId=${props.scan.id}` },
+    { label: 'Fix Plan', href: `/app/readiness/fix-plan?scanId=${props.scan.id}` },
+    { label: 'Exports', href: `/app/readiness/exports?scanId=${props.scan.id}` },
+  ];
+});
 
 async function onPaletteNavigate(item: { href: string }): Promise<void> {
   await navigateTo(item.href);
@@ -136,15 +169,27 @@ async function openReport(): Promise<void> {
 </script>
 
 <template>
-  <div class="min-w-0">
+  <div class="surface-enter min-w-0">
     <DsSkeleton v-if="loading || scan === null" class="mt-6 h-64" />
     <template v-else>
-      <DashboardPageHeader
-        :title="scan.repository.fullName"
-        subtitle="Scan detail and evidence trail."
-      >
+      <DashboardPageHeader :title="scan.repository.fullName" :subtitle="headerSubtitle">
         <template #actions>
           <StatusChip :status="scan.status" />
+          <NuxtLink to="/app/scans?new=1" :class="actionClass">Rescan</NuxtLink>
+          <NuxtLink :to="`/app/scans/${scan.id}/findings`" :class="actionClass">
+            Findings ({{ scan.counts.total }})
+          </NuxtLink>
+          <button
+            type="button"
+            :class="primaryActionClass"
+            :disabled="openingReport"
+            @click="openReport"
+          >
+            <span class="material-symbols-outlined" :style="{ fontSize: '18px' }" aria-hidden="true"
+              >picture_as_pdf</span
+            >
+            {{ openingReport ? 'Opening…' : 'Download PDF' }}
+          </button>
           <button
             type="button"
             :class="actionClass"
@@ -153,32 +198,6 @@ async function openReport(): Promise<void> {
             @click="paletteOpen = true"
           >
             Quick actions
-          </button>
-          <NuxtLink :to="`/app/scans/${scan.id}/findings`" :class="actionClass">Findings</NuxtLink>
-          <NuxtLink :to="`/app/scans/${scan.id}/coverage`" :class="actionClass">Coverage</NuxtLink>
-          <NuxtLink :to="`/app/scans/${scan.id}/remediation`" :class="actionClass">
-            Remediation
-          </NuxtLink>
-          <NuxtLink
-            :to="`/app/readiness/attestations?repoId=${scan.repository.id}`"
-            :class="actionClass"
-          >
-            Attestations
-          </NuxtLink>
-          <NuxtLink :to="`/app/readiness/inventory?scanId=${scan.id}`" :class="actionClass">
-            Data Inventory
-          </NuxtLink>
-          <NuxtLink :to="`/app/readiness/gaps?scanId=${scan.id}`" :class="actionClass">
-            Gaps found
-          </NuxtLink>
-          <NuxtLink :to="`/app/readiness/fix-plan?scanId=${scan.id}`" :class="actionClass">
-            Fix Plan
-          </NuxtLink>
-          <NuxtLink :to="`/app/readiness/exports?scanId=${scan.id}`" :class="actionClass">
-            Exports
-          </NuxtLink>
-          <button type="button" :class="actionClass" :disabled="openingReport" @click="openReport">
-            {{ openingReport ? 'Opening…' : 'Report' }}
           </button>
           <button
             v-if="running && !confirming"
@@ -192,6 +211,21 @@ async function openReport(): Promise<void> {
           </button>
         </template>
       </DashboardPageHeader>
+
+      <nav
+        v-if="secondaryLinks.length > 0"
+        aria-label="Related scan views"
+        class="border-outline mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-b pb-3"
+      >
+        <NuxtLink
+          v-for="link in secondaryLinks"
+          :key="link.label"
+          :to="link.href"
+          class="text-text-secondary hover:text-on-surface focus-visible:ring-secondary text-label-md rounded-[var(--radius-control)] transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+        >
+          {{ link.label }}
+        </NuxtLink>
+      </nav>
 
       <div
         v-if="gradeWithheld"
@@ -208,7 +242,7 @@ async function openReport(): Promise<void> {
         aria-label="Confirm cancellation"
         class="border-risk-critical-border bg-surface mb-4 rounded-[var(--radius-card)] border p-4 shadow-[var(--shadow-card)]"
       >
-        <p class="text-ink-800 text-sm">Cancel this scan? Partial results are kept.</p>
+        <p class="text-on-surface text-body-sm">Cancel this scan? Partial results are kept.</p>
         <div class="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
@@ -224,45 +258,92 @@ async function openReport(): Promise<void> {
         </div>
       </div>
 
-      <section
-        class="bg-surface border-ink-200 grid gap-5 rounded-[var(--radius-card)] border p-5 shadow-[var(--shadow-card)] lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:p-6"
-      >
-        <div
-          class="border-ink-200 flex flex-col justify-center border-b pb-5 lg:border-r lg:border-b-0 lg:pr-5 lg:pb-0"
+      <div class="surface-enter surface-enter-delay-1 mt-4 grid gap-6 lg:grid-cols-12">
+        <section
+          class="bg-surface border-outline card-elevate grid gap-5 rounded-[var(--radius-card)] border p-5 shadow-[var(--shadow-card)] lg:col-span-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:p-6"
         >
-          <ScoreRing
-            :score="scan.score"
-            :grade="scan.grade"
-            :coverage="coverage"
-            :reason="gradeReason"
-          />
-          <div v-if="gradeWithheld" data-testid="grade-tile" class="mt-3 pl-1">
-            <p class="text-ink-500 font-mono text-[11px] tracking-wider uppercase">Grade</p>
-            <p class="text-ink-900 text-lg font-semibold tracking-tight">No letter</p>
+          <div
+            class="border-outline flex flex-col justify-center border-b pb-5 lg:border-r lg:border-b-0 lg:pr-5 lg:pb-0"
+          >
+            <ScoreRing
+              :score="scan.score"
+              :grade="scan.grade"
+              :coverage="coverage"
+              :reason="gradeReason"
+            />
+            <div v-if="gradeWithheld" data-testid="grade-tile" class="mt-3 pl-1">
+              <p class="text-text-muted text-mono-sm font-mono tracking-wider uppercase">Grade</p>
+              <p class="text-on-surface font-title text-title-lg">No letter</p>
+            </div>
           </div>
-        </div>
-        <div class="min-w-0">
-          <CoverageBanner
-            v-if="!legacy && coverageBannerNote"
-            :note="coverageBannerNote ?? ''"
-            :evidence-note="detectorNote"
-          />
-          <ScoreCard
-            v-else
-            :scan-id="scan.id"
-            :score="scan.score"
-            :grade="coverage.state === 'partial' ? null : scan.grade"
-            :previous-score="scan.previousScore"
-            :coverage="coverage.state"
-            :coverage-note="coverage.note"
-            :counts="scan.counts"
-            :legacy="legacy"
-          />
-          <SeverityBar :counts="scan.counts" class="mt-5" />
-        </div>
-      </section>
+          <div class="min-w-0">
+            <CoverageBanner
+              v-if="!legacy && coverageBannerNote"
+              :note="coverageBannerNote ?? ''"
+              :evidence-note="detectorNote"
+            />
+            <ScoreCard
+              v-else
+              :scan-id="scan.id"
+              :score="scan.score"
+              :grade="coverage.state === 'partial' ? null : scan.grade"
+              :previous-score="scan.previousScore"
+              :coverage="coverage.state"
+              :coverage-note="coverage.note"
+              :counts="scan.counts"
+              :legacy="legacy"
+            />
+            <SeverityBar :counts="scan.counts" class="mt-5" />
+          </div>
+        </section>
 
-      <div class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <section
+          aria-labelledby="scanner-coverage-heading"
+          class="bg-surface border-outline surface-enter surface-enter-delay-2 flex flex-col rounded-[var(--radius-card)] border p-5 shadow-[var(--shadow-card)] lg:col-span-5"
+        >
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="scanner-coverage-heading" class="text-on-surface font-title text-title-lg">
+              Scanner Coverage
+            </h2>
+            <span class="text-text-muted text-mono-sm font-mono">
+              {{ scan.counts.total }} findings · {{ coverage.state }} coverage
+            </span>
+          </div>
+          <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div
+              v-for="row in scannerRows"
+              :key="row.scanner"
+              class="bg-canvas border-outline flex flex-col gap-1 rounded-[var(--radius-card)] border p-4"
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-on-surface font-title text-title-md">{{ row.label }}</span>
+                <span
+                  class="h-2 w-2 rounded-full"
+                  :class="row.status === 'completed' ? 'bg-success' : 'bg-medium'"
+                  aria-hidden="true"
+                />
+              </div>
+              <span
+                class="text-mono-sm font-mono"
+                :class="row.status === 'completed' ? 'text-success-text' : 'text-medium-text'"
+              >
+                {{ row.statusLabel }}
+              </span>
+              <span class="text-text-secondary text-mono-sm font-mono">
+                {{ row.status === 'completed' ? 'Evidence recorded' : 'Outcome not determined' }}
+              </span>
+            </div>
+          </div>
+          <p class="text-text-muted text-body-sm mt-3">
+            Readiness reflects technical evidence from static code and IaC analysis. It is not legal
+            advice or formal certification.
+          </p>
+        </section>
+      </div>
+
+      <div
+        class="surface-enter surface-enter-delay-2 mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+      >
         <MetricTile
           label="Score"
           :value="scan.score === null ? '—' : scan.score.toFixed(1)"
@@ -320,9 +401,9 @@ async function openReport(): Promise<void> {
             id="unknown-heading"
             as="h2"
             text="Could not determine"
-            class="text-ink-900 text-lg font-semibold tracking-tight"
+            class="text-on-surface font-title text-title-lg"
           />
-          <p class="text-ink-500 mt-2 max-w-3xl text-sm">
+          <p class="text-text-secondary text-body-sm mt-2 max-w-3xl">
             These controls need evidence the code scan could not determine. Add a detector, provide
             documentation, or verify manually. Unknown controls never become evidence of a
             safeguard.
@@ -335,7 +416,7 @@ async function openReport(): Promise<void> {
               detail="This control has no determinable code evidence in this scan."
             >
               <span
-                class="border-ink-200 bg-surface-raised text-ink-700 rounded-[var(--radius-pill)] border px-2 py-0.5 font-mono text-xs"
+                class="border-outline bg-surface-secondary text-text-secondary text-mono-sm rounded-[var(--radius-pill)] border px-2 py-0.5 font-mono"
                 >{{ code }}</span
               >
             </HoverCard>

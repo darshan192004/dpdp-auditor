@@ -56,7 +56,6 @@ const loadError = computed(() => {
 const selectedId = ref<string | null>(null);
 const selected = computed(() => findings.value.find((f) => f.id === selectedId.value) ?? null);
 const triaging = ref(false);
-
 async function onTriage(draft: {
   status: FindingStatus;
   note?: string;
@@ -77,6 +76,33 @@ async function onTriage(draft: {
       'Disposition not saved',
       apiErrorMessage(cause, 'The finding could not be updated. Try again.'),
     );
+  } finally {
+    triaging.value = false;
+  }
+}
+
+async function onBulkTriage(draft: { status: FindingStatus; ids: string[] }): Promise<void> {
+  if (triaging.value || draft.ids.length === 0) return;
+  triaging.value = true;
+  try {
+    const results = await Promise.allSettled(
+      draft.ids.map((id) =>
+        $fetch(`/api/v1/findings/${id}`, { method: 'PATCH', body: { status: draft.status } }),
+      ),
+    );
+    const saved = results.filter((result) => result.status === 'fulfilled').length;
+    const failed = results.length - saved;
+    if (failed === 0) {
+      push('success', 'Dispositions saved', `${saved} findings marked ${draft.status}.`);
+    } else {
+      push(
+        'error',
+        'Some dispositions were not saved',
+        `${saved} updated, ${failed} failed. Try again.`,
+      );
+    }
+    selectedId.value = null;
+    await refresh();
   } finally {
     triaging.value = false;
   }
@@ -109,6 +135,7 @@ async function onTriage(draft: {
       @update:page="update({ page: $event })"
       @update:page-size="update({ pageSize: $event })"
       @triage="onTriage"
+      @bulk-triage="onBulkTriage"
     />
   </div>
 </template>

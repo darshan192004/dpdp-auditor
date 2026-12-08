@@ -48,7 +48,7 @@ const rows = computed(() =>
       <li
         v-for="(row, index) in rows"
         :key="`${row.at}-${index}`"
-        class="border-ink-200 relative flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-l py-2 pl-4"
+        class="border-outline relative flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-l py-2 pl-4"
       >
         <span
           class="bg-ink-300 absolute top-3 -left-1 h-1.5 w-1.5 rounded-full"
