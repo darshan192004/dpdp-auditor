@@ -115,7 +115,7 @@ function onDialogKeydown(event: KeyboardEvent): void {
       @keydown="onDialogKeydown"
     >
       <motion.div
-        class="bg-surface border-ink-200 w-full max-w-xl rounded-[var(--radius-card)] border shadow-[var(--shadow-popover)]"
+        class="bg-surface border-outline w-full max-w-xl rounded-[var(--radius-card)] border shadow-[var(--shadow-popover)]"
         :initial="reduceMotion ? false : { opacity: 0, y: -8, scale: 0.98 }"
         :animate="reduceMotion ? {} : ENTER_MOTION"
         :exit="reduceMotion ? {} : { opacity: 0, y: -8, scale: 0.98 }"
@@ -127,7 +127,7 @@ function onDialogKeydown(event: KeyboardEvent): void {
         <input
           ref="input"
           v-model="query"
-          class="border-ink-200 focus-visible:ring-brand-500 w-full rounded-t-[var(--radius-card)] border-b bg-transparent px-4 py-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
+          class="border-outline focus-visible:ring-brand-500 w-full rounded-t-[var(--radius-card)] border-b bg-transparent px-4 py-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
           type="text"
           placeholder="Search pages"
           aria-label="Search pages"

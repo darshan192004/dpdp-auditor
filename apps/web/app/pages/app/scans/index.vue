@@ -142,20 +142,23 @@ async function startScan(payload: {
 </script>
 
 <template>
-  <div class="min-w-0">
+  <div class="surface-enter min-w-0">
     <DashboardPageHeader
       title="Scans"
-      subtitle="Run a scan, then trace every finding back to evidence."
+      subtitle="Monitor active scan jobs, inspect historical runs, or queue a new repository audit."
     >
       <template #actions>
         <button
           v-if="canSubmit"
           type="button"
           data-action="open-new-scan"
-          class="bg-brand-500 text-ink-50 rounded-[var(--radius-control)] px-4 py-2 text-sm font-medium"
+          class="bg-primary text-on-primary hover:bg-primary-slate focus-visible:ring-secondary text-label-lg px-lg py-sm inline-flex items-center gap-2 self-start rounded-[var(--radius-control)] transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
           @click="drawerOpen = true"
         >
-          + New scan
+          <span class="material-symbols-outlined" :style="{ fontSize: '18px' }" aria-hidden="true"
+            >add_circle</span
+          >
+          New scan
         </button>
       </template>
     </DashboardPageHeader>
@@ -171,6 +174,7 @@ async function startScan(payload: {
       :scans="items"
       :pagination="pagination"
       :status="status"
+      show-id
       :loading="scansRequest.status.value === 'pending' && !scansRequest.data.value"
       @update:status="setStatus"
       @update:page="

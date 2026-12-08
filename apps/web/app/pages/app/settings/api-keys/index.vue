@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 
-import PageHeader from '~/components/shell/PageHeader.vue';
+import DashboardPageHeader from '~/components/dashboard/DashboardPageHeader.vue';
 import ErrorState from '~/components/ui/ErrorState.vue';
 import {
   API_KEY_NAME_MAX,
@@ -227,8 +227,11 @@ function scopeList(scopes: string[]): string {
 </script>
 
 <template>
-  <div class="space-y-5">
-    <PageHeader title="API keys" :breadcrumbs="[{ label: 'Settings' }, { label: 'API keys' }]" />
+  <div class="surface-enter space-y-5">
+    <DashboardPageHeader
+      title="API keys"
+      subtitle="Scoped keys for CI tools and scripts that trigger scans or read results."
+    />
 
     <ErrorState
       v-if="loadError"
@@ -259,23 +262,25 @@ function scopeList(scopes: string[]): string {
 
       <section
         aria-labelledby="api-keys-heading"
-        class="bg-surface overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-card)]"
+        class="bg-surface border-outline surface-enter surface-enter-delay-1 overflow-hidden rounded-[var(--radius-card)] border shadow-[var(--shadow-card)]"
       >
         <div
-          class="border-ink-200 flex flex-wrap items-baseline justify-between gap-2 border-b px-4 py-3"
+          class="border-outline flex flex-wrap items-baseline justify-between gap-2 border-b px-5 py-4"
         >
-          <h2 id="api-keys-heading" class="text-ink-900 text-sm font-semibold">API keys</h2>
+          <h2 id="api-keys-heading" class="text-ink-900 text-lg font-semibold tracking-tight">
+            API keys
+          </h2>
           <button
             type="button"
             :disabled="pending"
-            class="bg-brand-500 hover:bg-brand-600 focus-visible:ring-brand-500 text-ink-50 inline-flex items-center rounded-[var(--radius-control)] px-3 py-1.5 text-xs font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+            class="bg-primary hover:bg-primary-slate focus-visible:ring-secondary text-on-primary inline-flex items-center rounded-[var(--radius-control)] px-3 py-1.5 text-xs font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
             @click="openCreateDialog"
           >
             Create API key
           </button>
         </div>
 
-        <div class="border-ink-200 border-b px-4 py-3">
+        <div class="border-outline border-b px-4 py-3">
           <p class="text-ink-600 text-sm">
             API keys allow CI tools and scripts to trigger scans and read results. Keys are scoped
             to the actions they can perform. Treat keys like passwords and store them securely.
@@ -292,7 +297,7 @@ function scopeList(scopes: string[]): string {
               API keys, their scopes, expiry, and last use
             </caption>
             <thead
-              class="text-ink-400 border-ink-200 border-b font-mono text-xs tracking-widest uppercase"
+              class="bg-surface-raised text-ink-500 border-outline border-b font-mono text-[11px] tracking-wider uppercase"
             >
               <tr>
                 <th scope="col" class="px-4 py-2 font-medium">Name</th>
@@ -303,7 +308,7 @@ function scopeList(scopes: string[]): string {
                 <th scope="col" class="px-4 py-2 text-right font-medium">Actions</th>
               </tr>
             </thead>
-            <tbody class="divide-ink-200 divide-y">
+            <tbody class="divide-outline divide-y">
               <tr v-for="key in keys" :key="key.id">
                 <td class="px-4 py-3">
                   <span class="text-ink-800 block font-medium">{{ key.name }}</span>
@@ -368,7 +373,7 @@ function scopeList(scopes: string[]): string {
           </table>
         </div>
 
-        <dl class="border-ink-200 text-ink-500 grid gap-1 border-t px-4 py-3 text-xs">
+        <dl class="border-outline text-ink-500 grid gap-1 border-t px-4 py-3 text-xs">
           <div v-for="scope in API_KEY_SCOPES" :key="scope" class="flex gap-2">
             <dt class="text-ink-700 w-32 shrink-0 font-mono text-xs">{{ scope }}</dt>
             <dd>{{ SCOPE_HELP[scope] }}</dd>
@@ -393,9 +398,9 @@ function scopeList(scopes: string[]): string {
     >
       <div
         ref="panel"
-        class="bg-surface max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[var(--radius-card)] shadow-[var(--shadow-modal)]"
+        class="bg-surface border-outline max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[var(--radius-card)] border shadow-[var(--shadow-modal)]"
       >
-        <div class="border-ink-200 flex items-center justify-between gap-3 border-b px-4 py-3">
+        <div class="border-outline flex items-center justify-between gap-3 border-b px-4 py-3">
           <h2
             id="create-key-heading"
             ref="heading"
@@ -420,7 +425,7 @@ function scopeList(scopes: string[]): string {
               Your API key has been created. Copy it now — it will not be shown again.
             </p>
 
-            <div class="bg-ink-50 border-ink-200 rounded-[var(--radius-control)] border p-3">
+            <div class="bg-ink-50 border-outline rounded-[var(--radius-control)] border p-3">
               <label for="created-key" class="text-ink-600 mb-1 block text-xs font-medium">
                 API key
               </label>
@@ -429,11 +434,11 @@ function scopeList(scopes: string[]): string {
                   id="created-key"
                   :value="createdKey.key"
                   readonly
-                  class="border-ink-200 text-ink-900 bg-surface flex-1 rounded-[var(--radius-control)] border px-3 py-2 font-mono text-xs"
+                  class="border-outline text-ink-900 bg-surface flex-1 rounded-[var(--radius-control)] border px-3 py-2 font-mono text-xs"
                 />
                 <button
                   type="button"
-                  class="bg-brand-500 hover:bg-brand-600 focus-visible:ring-brand-500 text-ink-50 shrink-0 rounded-[var(--radius-control)] px-3 py-2 text-xs font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+                  class="bg-primary hover:bg-primary-slate focus-visible:ring-secondary text-on-primary shrink-0 rounded-[var(--radius-control)] px-3 py-2 text-xs font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
                   @click="copyToClipboard(createdKey.key)"
                 >
                   {{ copiedNotice ? 'Copied!' : 'Copy' }}
@@ -466,10 +471,10 @@ function scopeList(scopes: string[]): string {
             </div>
           </div>
 
-          <div class="border-ink-200 border-t px-4 py-3">
+          <div class="border-outline border-t px-4 py-3">
             <button
               type="button"
-              class="bg-brand-500 hover:bg-brand-600 focus-visible:ring-brand-500 text-ink-50 w-full rounded-[var(--radius-control)] px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+              class="bg-primary hover:bg-primary-slate focus-visible:ring-secondary text-on-primary w-full rounded-[var(--radius-control)] px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
               @click="dismissCreateDialog"
             >
               Done
@@ -489,7 +494,7 @@ function scopeList(scopes: string[]): string {
               :minlength="API_KEY_NAME_MIN"
               :maxlength="API_KEY_NAME_MAX"
               placeholder="GitHub Actions — payments-service"
-              class="border-ink-200 text-ink-900 placeholder:text-ink-400 focus-visible:ring-brand-500 disabled:bg-ink-100 bg-surface w-full rounded-[var(--radius-control)] border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
+              class="border-outline text-ink-900 placeholder:text-ink-400 focus-visible:ring-brand-500 disabled:bg-ink-100 bg-surface w-full rounded-[var(--radius-control)] border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
             />
             <p class="text-ink-500 mt-1 text-xs">
               A descriptive name to help you identify where this key is used.
@@ -533,7 +538,7 @@ function scopeList(scopes: string[]): string {
               name="expiresAt"
               type="datetime-local"
               :disabled="pending"
-              class="border-ink-200 text-ink-900 focus-visible:ring-brand-500 disabled:bg-ink-100 bg-surface w-full rounded-[var(--radius-control)] border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
+              class="border-outline text-ink-900 focus-visible:ring-brand-500 disabled:bg-ink-100 bg-surface w-full rounded-[var(--radius-control)] border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
             />
             <p class="text-ink-500 mt-1 text-xs">Leave blank for a key that never expires.</p>
           </div>
@@ -550,14 +555,14 @@ function scopeList(scopes: string[]): string {
             <button
               type="submit"
               :disabled="pending"
-              class="bg-brand-500 hover:bg-brand-600 focus-visible:ring-brand-500 text-ink-50 flex-1 rounded-[var(--radius-control)] px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+              class="bg-primary hover:bg-primary-slate focus-visible:ring-secondary text-on-primary flex-1 rounded-[var(--radius-control)] px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
             >
               Create key
             </button>
             <button
               type="button"
               :disabled="pending"
-              class="text-ink-600 hover:text-ink-900 focus-visible:ring-brand-500 border-ink-200 flex-1 rounded-[var(--radius-control)] border px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-40"
+              class="text-ink-600 hover:text-ink-900 focus-visible:ring-brand-500 border-outline flex-1 rounded-[var(--radius-control)] border px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-40"
               @click="dismissCreateDialog"
             >
               Cancel

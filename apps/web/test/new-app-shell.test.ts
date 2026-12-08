@@ -10,4 +10,11 @@ describe('NewAppShell', () => {
     expect(wrapper.find('main#main').exists()).toBe(true);
     expect(wrapper.find('[aria-live="polite"]').exists()).toBe(true);
   });
+
+  it('exposes a keyboard-first command palette trigger', async () => {
+    const wrapper = await mountSuspended(NewAppShell);
+    const trigger = wrapper.find('button[aria-label="Open command palette"]');
+    expect(trigger.exists()).toBe(true);
+    expect(trigger.attributes('aria-keyshortcuts')).toContain('Control+K');
+  });
 });

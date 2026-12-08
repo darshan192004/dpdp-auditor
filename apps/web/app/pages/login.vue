@@ -64,12 +64,12 @@ async function submitPassword() {
 </script>
 
 <template>
-  <div class="space-y-5">
+  <div class="space-y-6">
     <div class="space-y-2">
-      <p class="text-ink-400 font-mono text-xs tracking-widest uppercase">Account</p>
+      <p class="text-ink-500 font-mono text-[11px] tracking-widest uppercase">Account</p>
       <h1 class="text-ink-900 text-2xl font-semibold tracking-tight">Sign in</h1>
       <p class="text-ink-600 text-sm leading-6">
-        Continue to your compliance workspace.
+        Continue to your readiness workspace.
         {{
           config.public.passwordLoginEnabled
             ? 'Use your assigned account.'
@@ -81,39 +81,53 @@ async function submitPassword() {
     <p
       v-if="errorMessage"
       role="alert"
-      class="bg-risk-critical-bg text-risk-critical-text rounded-[var(--radius-control)] px-3 py-2 text-sm"
+      class="bg-risk-critical-bg text-risk-critical-text border-risk-critical-border rounded-[var(--radius-control)] border px-3 py-2 text-sm"
     >
       {{ errorMessage }}
     </p>
 
     <form
       v-if="config.public.passwordLoginEnabled"
-      class="space-y-3"
+      class="space-y-4"
       @submit.prevent="submitPassword"
     >
-      <label class="text-ink-700 block text-sm" for="email">Email</label>
-      <input
-        id="email"
-        v-model="email"
-        type="email"
-        required
-        autocomplete="username"
-        class="border-ink-200 w-full rounded-[var(--radius-control)] border px-3 py-2"
-      />
-      <label class="text-ink-700 block text-sm" for="password">Password</label>
-      <input
-        id="password"
-        v-model="password"
-        type="password"
-        required
-        autocomplete="current-password"
-        class="border-ink-200 w-full rounded-[var(--radius-control)] border px-3 py-2"
-      />
+      <div>
+        <label
+          class="text-ink-700 mb-1 block font-mono text-[11px] tracking-wider uppercase"
+          for="email"
+        >
+          Email
+        </label>
+        <input
+          id="email"
+          v-model="email"
+          type="email"
+          required
+          autocomplete="username"
+          class="border-outline text-ink-900 placeholder:text-ink-400 focus-visible:ring-brand-500 bg-surface w-full rounded-[var(--radius-control)] border px-3 py-2 text-sm transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:outline-none"
+        />
+      </div>
+      <div>
+        <label
+          class="text-ink-700 mb-1 block font-mono text-[11px] tracking-wider uppercase"
+          for="password"
+        >
+          Password
+        </label>
+        <input
+          id="password"
+          v-model="password"
+          type="password"
+          required
+          autocomplete="current-password"
+          class="border-outline text-ink-900 focus-visible:ring-brand-500 bg-surface w-full rounded-[var(--radius-control)] border px-3 py-2 text-sm transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:outline-none"
+        />
+      </div>
       <p v-if="formError" role="alert" class="text-risk-critical-text text-sm">{{ formError }}</p>
       <button
         type="submit"
         :disabled="submitting"
-        class="bg-brand-500 text-ink-50 w-full rounded-[var(--radius-control)] px-4 py-2.5 text-sm font-medium disabled:opacity-60"
+        class="bg-primary hover:bg-primary-slate focus-visible:ring-secondary text-on-primary inline-flex w-full items-center justify-center rounded-[var(--radius-control)] px-4 py-2.5 text-sm font-medium shadow-[var(--shadow-card)] transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
       >
         {{ submitting ? 'Signing in…' : 'Sign in' }}
       </button>
@@ -123,7 +137,7 @@ async function submitPassword() {
       <a
         :href="signInHref"
         rel="nofollow"
-        class="bg-brand-500 hover:bg-brand-600 focus-visible:ring-brand-500 text-ink-50 inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-control)] px-4 py-2.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+        class="bg-primary hover:bg-primary-slate focus-visible:ring-secondary text-on-primary inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-control)] px-4 py-2.5 text-sm font-medium shadow-[var(--shadow-card)] transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
       >
         <svg viewBox="0 0 16 16" fill="currentColor" class="h-4 w-4" aria-hidden="true">
           <path
@@ -133,7 +147,7 @@ async function submitPassword() {
         Sign in with GitHub
       </a>
 
-      <p class="text-ink-500 text-xs leading-5">
+      <p class="text-ink-500 border-outline border-t pt-4 text-xs leading-5">
         We request your public profile and verified email only (<code class="font-mono"
           >read:user user:email</code
         >). No repository access.

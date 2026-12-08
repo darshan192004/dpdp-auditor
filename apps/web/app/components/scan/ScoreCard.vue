@@ -66,7 +66,7 @@ const gaugeLabel = computed(() => {
 <template>
   <section
     aria-labelledby="score-heading"
-    class="bg-surface rounded-[var(--radius-card)] p-5 shadow-[var(--shadow-card)]"
+    class="bg-surface border-outline rounded-[var(--radius-card)] border p-5 shadow-[var(--shadow-card)]"
   >
     <div v-if="isLoading" aria-busy="true" class="space-y-3">
       <div class="bg-ink-200 h-3 w-24 rounded-[var(--radius-control)]" />

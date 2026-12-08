@@ -18,7 +18,7 @@ const rows = computed(() =>
 
 <template>
   <ReadinessDataView
-    title="Compliance Gaps"
+    title="Gaps found"
     summary="Non-passing controls recorded for this scan."
     :columns="['Control', 'Section', 'Verdict', 'Reason']"
     :rows="rows"

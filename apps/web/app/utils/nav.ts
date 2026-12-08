@@ -35,7 +35,7 @@ export const READINESS_NAV: AppNavItem[] = [
     hint: 'Detected fields and surfaces',
   },
   {
-    label: 'Compliance Gaps',
+    label: 'Gaps found',
     to: '/app/readiness/gaps',
     icon: 'shield-alert',
     hint: 'Non-passing controls',

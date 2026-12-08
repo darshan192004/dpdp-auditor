@@ -42,7 +42,7 @@ function focusHeading(): void {
     @after:enter="focusHeading"
   >
     <template #content="{ close }">
-      <div class="border-ink-200 flex items-center justify-between gap-3 border-b px-5 py-3">
+      <div class="border-outline flex items-center justify-between gap-3 border-b px-5 py-3">
         <p class="text-ink-500 text-xs font-medium tracking-wide uppercase">Finding</p>
         <button
           type="button"

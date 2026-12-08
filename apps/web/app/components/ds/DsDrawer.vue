@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
+import AppIcon from '~/components/ui/AppIcon.vue';
+
 const props = defineProps<{ open: boolean; title: string }>();
 const emit = defineEmits<{ close: [] }>();
 
@@ -79,21 +81,34 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
       :aria-label="title"
     >
       <div
-        class="absolute inset-0"
+        class="absolute inset-0 backdrop-blur-sm"
         :style="{ background: 'var(--color-overlay)' }"
         @click="emit('close')"
       />
       <div
         ref="panel"
-        class="bg-surface-raised relative h-full w-full max-w-lg overflow-y-auto p-6 shadow-[var(--shadow-popover)]"
+        class="bg-surface border-outline relative h-full w-full max-w-lg overflow-y-auto border-l p-6 shadow-[var(--shadow-popover)]"
       >
-        <div class="flex items-start justify-between gap-4">
-          <h2 ref="heading" tabindex="-1" class="text-xl font-semibold focus:outline-none">
+        <div class="border-outline flex items-start justify-between gap-4 border-b pb-4">
+          <h2
+            ref="heading"
+            tabindex="-1"
+            class="text-ink-900 text-lg font-semibold focus:outline-none"
+          >
             {{ title }}
           </h2>
-          <button type="button" aria-label="Close drawer" @click="emit('close')">×</button>
+          <button
+            type="button"
+            aria-label="Close drawer"
+            class="border-outline hover:bg-surface-raised focus-visible:ring-brand-500 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] border transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+            @click="emit('close')"
+          >
+            <AppIcon name="x" :size="16" />
+          </button>
         </div>
-        <slot />
+        <div class="pt-5">
+          <slot />
+        </div>
       </div>
     </div>
   </Transition>

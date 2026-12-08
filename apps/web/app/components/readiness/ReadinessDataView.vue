@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import DashboardPageHeader from '~/components/dashboard/DashboardPageHeader.vue';
+import DsEmptyState from '~/components/ds/DsEmptyState.vue';
+
 defineProps<{
   title: string;
   summary: string;
@@ -8,28 +11,49 @@ defineProps<{
 </script>
 
 <template>
-  <section class="space-y-4">
-    <header>
-      <h1 class="text-ink-900 text-2xl font-semibold">{{ title }}</h1>
-      <p class="text-ink-500 text-sm">{{ summary }}</p>
-    </header>
-    <div class="border-ink-200 overflow-x-auto rounded-[var(--radius-control)] border">
-      <table class="min-w-full text-left text-sm">
-        <thead>
-          <tr>
-            <th v-for="column in columns" :key="column" class="text-ink-500 px-3 py-2">
-              {{ column }}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(row, index) in rows" :key="index" class="border-ink-200 border-t">
-            <td v-for="column in columns" :key="column" class="text-ink-800 px-3 py-2">
-              {{ row[column] ?? '—' }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
+  <div class="surface-enter min-w-0">
+    <DashboardPageHeader :title="title" :subtitle="summary" />
+
+    <DsEmptyState v-if="rows.length === 0" title="No rows for this scan" />
+
+    <div
+      v-else
+      class="bg-surface border-outline surface-enter surface-enter-delay-1 overflow-hidden rounded-[var(--radius-card)] border shadow-[var(--shadow-card)]"
+    >
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[560px] text-left text-sm">
+          <thead
+            class="bg-surface-raised text-ink-500 border-outline border-b font-mono text-[11px] tracking-wider uppercase"
+          >
+            <tr>
+              <th
+                v-for="column in columns"
+                :key="column"
+                scope="col"
+                class="px-5 py-2.5 font-medium"
+              >
+                {{ column }}
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-outline divide-y">
+            <tr
+              v-for="(row, index) in rows"
+              :key="index"
+              class="hover:bg-surface-raised surface-enter transition-colors duration-[var(--motion-fast)]"
+              :style="{ animationDelay: `${Math.min(index, 8) * 40}ms` }"
+            >
+              <td
+                v-for="column in columns"
+                :key="column"
+                class="text-ink-700 px-5 py-2.5 font-mono text-xs break-words"
+              >
+                {{ row[column] ?? '—' }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
-  </section>
+  </div>
 </template>

@@ -37,20 +37,19 @@ async function acceptInvite(): Promise<void> {
   <div class="flex min-h-screen items-center justify-center px-4 py-12">
     <div class="w-full max-w-md space-y-4">
       <div class="text-center">
-        <h1 class="text-ink-900 text-2xl font-bold">Team invitation</h1>
+        <p class="text-brand-700 font-mono text-[11px] tracking-widest uppercase">Team access</p>
+        <h1 class="text-ink-900 mt-1 text-2xl font-semibold tracking-tight">Team invitation</h1>
         <p class="text-ink-600 mt-2 text-sm">You've been invited to join an organisation.</p>
       </div>
 
       <div
         v-if="result"
-        class="bg-surface overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-card)]"
+        class="bg-surface border-outline overflow-hidden rounded-[var(--radius-card)] border shadow-[var(--shadow-card)]"
       >
-        <div
-          class="bg-status-compliant-bg text-status-compliant-text border-status-compliant-solid border-b px-4 py-3"
-        >
-          <p class="text-sm font-medium">Invitation accepted!</p>
+        <div class="bg-brand-50 border-brand-100 border-b px-5 py-3">
+          <p class="text-brand-700 text-sm font-medium">Invitation accepted!</p>
         </div>
-        <div class="px-4 py-4 text-center">
+        <div class="px-5 py-5 text-center">
           <p class="text-ink-700 text-sm">
             You are now a member of the organisation. Redirecting you to the dashboard…
           </p>
@@ -59,17 +58,17 @@ async function acceptInvite(): Promise<void> {
 
       <div
         v-else
-        class="bg-surface overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-card)]"
+        class="bg-surface border-outline overflow-hidden rounded-[var(--radius-card)] border shadow-[var(--shadow-card)]"
       >
-        <div class="border-ink-200 border-b px-4 py-3">
-          <h2 class="text-ink-900 text-sm font-semibold">Accept invitation</h2>
+        <div class="border-outline border-b px-5 py-4">
+          <h2 class="text-ink-900 text-sm font-semibold tracking-tight">Accept invitation</h2>
         </div>
 
-        <div class="space-y-4 px-4 py-4">
+        <div class="space-y-4 px-5 py-5">
           <p
             v-if="error"
             role="alert"
-            class="bg-risk-critical-bg text-risk-critical-text rounded-[var(--radius-control)] px-3 py-2 text-sm"
+            class="bg-risk-critical-bg text-risk-critical-text border-risk-critical-border rounded-[var(--radius-control)] border px-3 py-2 text-sm"
           >
             {{ error }}
           </p>
@@ -81,7 +80,7 @@ async function acceptInvite(): Promise<void> {
           <button
             type="button"
             :disabled="pending"
-            class="bg-brand-500 hover:bg-brand-600 focus-visible:ring-brand-500 text-ink-50 w-full rounded-[var(--radius-control)] px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+            class="bg-primary hover:bg-primary-slate focus-visible:ring-secondary text-on-primary inline-flex w-full items-center justify-center rounded-[var(--radius-control)] px-4 py-2.5 text-sm font-medium shadow-[var(--shadow-card)] transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
             @click="acceptInvite"
           >
             {{ pending ? 'Accepting…' : 'Accept invitation' }}
@@ -96,7 +95,7 @@ async function acceptInvite(): Promise<void> {
       <div class="text-center">
         <NuxtLink
           to="/app"
-          class="text-brand-600 hover:text-brand-700 text-sm font-medium focus-visible:underline focus-visible:outline-none"
+          class="text-brand-600 hover:text-brand-700 focus-visible:ring-brand-500 rounded-[var(--radius-control)] text-sm font-medium underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
         >
           Return to dashboard
         </NuxtLink>

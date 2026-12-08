@@ -1,40 +1,78 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+
 type State = 'ready' | 'partial' | 'at_risk';
-defineProps<{
+const props = defineProps<{
   sections: { code: string; title: string; state: State; controls: number }[];
 }>();
 
-const TONES: Record<State, string> = {
-  ready: 'border-status-compliant-border text-status-compliant-text bg-status-compliant-bg',
-  partial: 'border-status-partial-border text-status-partial-text bg-status-partial-bg',
-  at_risk:
-    'border-status-noncompliant-border text-status-noncompliant-text bg-status-noncompliant-bg',
+const BADGES: Record<State, string> = {
+  ready: 'text-success-text',
+  partial: 'text-status-partial-text',
+  at_risk: 'text-status-noncompliant-text',
+};
+const BARS: Record<State, string> = {
+  ready: 'bg-success',
+  partial: 'bg-risk-medium-solid',
+  at_risk: 'bg-risk-critical-solid',
 };
 const LABELS: Record<State, string> = { ready: 'READY', partial: 'PARTIAL', at_risk: 'AT RISK' };
+
+// The bar answers "how much of the rule pack does this section hold?" — a
+// catalog fact, not a readiness percentage, so it stays honest without a scan.
+const maxControls = computed(() => Math.max(1, ...props.sections.map((s) => s.controls)));
+function width(controls: number): string {
+  return `${Math.max(6, Math.round((controls / maxControls.value) * 100))}%`;
+}
 </script>
 
 <template>
-  <section aria-labelledby="section-coverage-heading" class="min-w-0">
-    <h2
-      id="section-coverage-heading"
-      class="text-ink-400 mb-3 font-mono text-xs tracking-widest uppercase"
-    >
-      DPDP section readiness
-    </h2>
-    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      <article
-        v-for="section in sections"
-        :key="section.code"
-        :class="TONES[section.state]"
-        class="rounded-[var(--radius-card)] border p-4"
-      >
-        <p class="font-mono text-xs">{{ section.code }}</p>
-        <p class="text-ink-900 mt-2 text-sm font-medium">{{ section.title }}</p>
-        <p class="mt-3 font-mono text-[11px]">{{ LABELS[section.state] }}</p>
-        <p class="text-ink-400 mt-1 text-xs">
-          {{ section.controls }} {{ section.controls === 1 ? 'control' : 'controls' }}
+  <section
+    aria-labelledby="section-coverage-heading"
+    class="bg-surface border-outline flex min-w-0 flex-col gap-4 rounded-[var(--radius-card)] border p-5 shadow-[var(--shadow-card)] lg:p-6"
+  >
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <h2 id="section-coverage-heading" class="text-on-surface text-title-lg font-title">
+          DPDPA section readiness
+        </h2>
+        <p class="text-text-muted text-body-sm">
+          Sorted by lowest score first · Control count per section
         </p>
-      </article>
+      </div>
+      <span class="text-text-muted text-mono-sm shrink-0 font-mono">
+        {{ sections.length }} sections
+      </span>
     </div>
+
+    <div v-if="sections.length > 0" class="flex flex-col gap-3">
+      <div v-for="(section, index) in sections" :key="section.code" class="flex flex-col gap-1">
+        <div class="text-body-sm flex flex-wrap items-center justify-between gap-2">
+          <span class="text-on-surface min-w-0 font-medium">
+            <span class="text-brand-600 font-mono">{{ section.code }}</span>
+            {{ section.title }}
+          </span>
+          <span class="flex shrink-0 items-center gap-2">
+            <span :class="BADGES[section.state]" class="text-mono-sm font-mono tracking-wider">
+              {{ LABELS[section.state] }}
+            </span>
+            <span class="text-text-muted text-mono-sm font-mono tabular-nums">
+              {{ section.controls }} {{ section.controls === 1 ? 'control' : 'controls' }}
+            </span>
+          </span>
+        </div>
+        <div class="bg-surface-raised h-2 w-full overflow-hidden rounded-full">
+          <div
+            :class="BARS[section.state]"
+            class="bar-grow h-full rounded-full"
+            :style="{
+              width: width(section.controls),
+              animationDelay: `${180 + Math.min(index, 8) * 60}ms`,
+            }"
+          />
+        </div>
+      </div>
+    </div>
+    <p v-else class="text-text-muted text-sm">No sections are available for this catalog yet.</p>
   </section>
 </template>

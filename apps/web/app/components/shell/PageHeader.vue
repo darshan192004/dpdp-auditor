@@ -6,7 +6,7 @@ defineProps<{
 </script>
 
 <template>
-  <div class="flex flex-wrap items-start justify-between gap-4">
+  <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
     <div class="min-w-0">
       <nav v-if="breadcrumbs?.length" aria-label="Breadcrumb" class="mb-2">
         <ol class="text-ink-500 flex flex-wrap items-center gap-1 font-mono text-xs">
@@ -27,10 +27,10 @@ defineProps<{
           </li>
         </ol>
       </nav>
-      <h1 class="text-ink-900 text-2xl font-semibold tracking-tight">{{ title }}</h1>
+      <h1 class="text-ink-900 text-3xl leading-tight font-semibold tracking-tight">{{ title }}</h1>
     </div>
 
-    <div v-if="$slots.actions" class="flex items-center gap-2">
+    <div v-if="$slots.actions" class="flex flex-wrap items-center gap-2">
       <slot name="actions" />
     </div>
   </div>

@@ -93,67 +93,71 @@ function toggle<T>(current: T[], value: T): T[] {
 </script>
 
 <template>
-  <div class="space-y-3">
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <div class="relative min-w-0 flex-1 sm:max-w-sm">
+  <div class="flex flex-col gap-3">
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="relative min-w-[200px] flex-1">
         <AppIcon
           name="search"
-          :size="14"
-          class="text-ink-400 pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2"
+          :size="16"
+          class="text-text-muted pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
         />
         <input
           v-model="search"
           type="search"
           aria-label="Search findings"
-          placeholder="Search message or rule ID"
-          class="border-ink-200 text-ink-900 placeholder:text-ink-400 focus-visible:ring-brand-500 bg-surface w-full rounded-[var(--radius-control)] border py-1.5 pr-2 pl-8 text-sm focus-visible:ring-2 focus-visible:outline-none"
+          placeholder="Search finding title or file path..."
+          class="border-outline-strong bg-canvas text-on-surface placeholder:text-text-muted focus:border-secondary focus:ring-teal-light text-body-sm w-full rounded-[var(--radius-control)] border py-2 pr-3 pl-9 transition-shadow duration-[var(--motion-fast)] focus:ring-2 focus:outline-none"
           @input="scheduleSearch"
           @keydown.enter.prevent="applySearch"
         />
       </div>
 
-      <label class="text-ink-600 flex items-center gap-2 text-xs">
-        Section
-        <input
-          v-model="section"
-          name="section"
-          type="text"
-          inputmode="text"
-          placeholder="8(4)"
-          class="border-ink-200 text-ink-900 placeholder:text-ink-400 focus-visible:ring-brand-500 bg-surface w-20 rounded-[var(--radius-control)] border px-2 py-1 font-mono text-xs focus-visible:ring-2 focus-visible:outline-none"
-          @keydown.enter.prevent="applySection"
-          @blur="applySection"
-        />
-      </label>
-
-      <p class="text-ink-500 ml-auto text-xs tabular-nums" role="status" aria-live="polite">
-        {{ countLabel }}
-      </p>
+      <label class="sr-only" for="findings-section-filter">DPDPA section</label>
+      <input
+        id="findings-section-filter"
+        v-model="section"
+        name="section"
+        type="text"
+        inputmode="text"
+        placeholder="Section: All"
+        aria-label="DPDPA section"
+        class="border-outline-strong bg-surface text-on-surface placeholder:text-text-muted focus:border-secondary focus:ring-teal-light text-body-sm w-40 rounded-[var(--radius-control)] border px-3 py-2 font-mono transition-shadow duration-[var(--motion-fast)] focus:ring-2 focus:outline-none"
+        @keydown.enter.prevent="applySection"
+        @blur="applySection"
+      />
 
       <button
         v-if="active"
         type="button"
-        class="border-ink-200 text-ink-700 hover:bg-ink-100 focus-visible:ring-brand-500 bg-surface inline-flex items-center gap-1 rounded-[var(--radius-control)] border px-2 py-1 text-xs font-medium focus-visible:ring-2 focus-visible:outline-none"
+        class="border-outline-strong bg-surface text-on-surface hover:bg-surface-secondary focus-visible:ring-secondary text-label-md inline-flex items-center gap-1 rounded-[var(--radius-control)] border px-3 py-2 transition-colors focus-visible:ring-2 focus-visible:outline-none"
         @click="emit('clear')"
       >
-        <AppIcon name="x" :size="12" />
+        <AppIcon name="x" :size="14" />
         Clear filters
       </button>
+
+      <span
+        class="border-outline text-text-secondary text-mono-sm rounded-full border px-3 py-1 font-mono whitespace-nowrap tabular-nums"
+        role="status"
+        aria-live="polite"
+      >
+        {{ countLabel }}
+      </span>
     </div>
 
-    <div class="flex flex-wrap items-start gap-x-6 gap-y-2">
+    <div class="flex flex-wrap items-start gap-x-5 gap-y-2">
       <fieldset class="flex flex-wrap items-center gap-1.5">
-        <legend class="text-ink-500 float-left mr-1 text-xs">Severity</legend>
+        <legend class="text-text-muted text-label-md float-left mr-1">Severity</legend>
         <button
           v-for="severity in FINDING_SEVERITIES"
           :key="severity"
           type="button"
           :aria-pressed="filters.severity.includes(severity)"
-          class="focus-visible:ring-brand-500 rounded-[var(--radius-pill)] border px-2 py-0.5 text-xs font-medium focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-none"
+          class="focus-visible:ring-secondary text-label-md rounded-[var(--radius-pill)] border px-3 py-1 transition-colors focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-none"
           :class="
             filters.severity.includes(severity)
-              ? 'border-brand-500 bg-brand-500 text-ink-50'
-              : 'border-ink-200 text-ink-600 hover:bg-ink-100 bg-surface'
+              ? 'border-secondary bg-secondary text-on-secondary'
+              : 'border-outline-strong text-text-secondary hover:bg-surface-secondary bg-surface'
           "
           @click="emit('update', { severity: toggle(filters.severity, severity) })"
         >
@@ -162,17 +166,17 @@ function toggle<T>(current: T[], value: T): T[] {
       </fieldset>
 
       <fieldset class="flex flex-wrap items-center gap-1.5">
-        <legend class="text-ink-500 float-left mr-1 text-xs">Scanner</legend>
+        <legend class="text-text-muted text-label-md float-left mr-1">Scanner</legend>
         <button
           v-for="scanner in FINDING_SCANNERS"
           :key="scanner"
           type="button"
           :aria-pressed="filters.scanner.includes(scanner)"
-          class="focus-visible:ring-brand-500 rounded-[var(--radius-pill)] border px-2 py-0.5 text-xs font-medium focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-none"
+          class="focus-visible:ring-secondary text-label-md rounded-[var(--radius-pill)] border px-3 py-1 transition-colors focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-none"
           :class="
             filters.scanner.includes(scanner)
-              ? 'border-brand-500 bg-brand-500 text-ink-50'
-              : 'border-ink-200 text-ink-600 hover:bg-ink-100 bg-surface'
+              ? 'border-secondary bg-secondary text-on-secondary'
+              : 'border-outline-strong text-text-secondary hover:bg-surface-secondary bg-surface'
           "
           @click="emit('update', { scanner: toggle(filters.scanner, scanner) })"
         >
@@ -181,17 +185,17 @@ function toggle<T>(current: T[], value: T): T[] {
       </fieldset>
 
       <fieldset class="flex flex-wrap items-center gap-1.5">
-        <legend class="text-ink-500 float-left mr-1 text-xs">Status</legend>
+        <legend class="text-text-muted text-label-md float-left mr-1">Status</legend>
         <button
           v-for="status in FINDING_STATUSES"
           :key="status"
           type="button"
           :aria-pressed="filters.status.includes(status)"
-          class="focus-visible:ring-brand-500 rounded-[var(--radius-pill)] border px-2 py-0.5 text-xs font-medium focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-none"
+          class="focus-visible:ring-secondary text-label-md rounded-[var(--radius-pill)] border px-3 py-1 transition-colors focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-none"
           :class="
             filters.status.includes(status)
-              ? 'border-brand-500 bg-brand-500 text-ink-50'
-              : 'border-ink-200 text-ink-600 hover:bg-ink-100 bg-surface'
+              ? 'border-secondary bg-secondary text-on-secondary'
+              : 'border-outline-strong text-text-secondary hover:bg-surface-secondary bg-surface'
           "
           @click="emit('update', { status: toggle(filters.status, status) })"
         >

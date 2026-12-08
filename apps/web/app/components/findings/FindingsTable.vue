@@ -17,21 +17,29 @@ const props = withDefaults(
     caption?: string;
     loading?: boolean;
     selectedId?: string | null;
+    selectedIds?: string[];
   }>(),
   {
     caption: 'Findings for this scan',
     loading: false,
     selectedId: null,
+    selectedIds: () => [],
   },
 );
 
 const emit = defineEmits<{
   select: [finding: FindingView];
+  'toggle-select': [id: string];
+  'toggle-select-all': [];
   'update:sort': [sort: FindingSort];
   'update:page': [page: number];
   'update:pageSize': [pageSize: number];
   clear: [];
 }>();
+
+const allSelected = computed(
+  () => props.findings.length > 0 && props.findings.every((f) => props.selectedIds.includes(f.id)),
+);
 
 const severitySorted = computed(() => props.sort === '-severity');
 const fileSorted = computed(() => props.sort === 'file' || props.sort === '-lineStart');
@@ -67,7 +75,9 @@ function lineRange(finding: FindingView): string {
 </script>
 
 <template>
-  <div class="bg-surface overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-card)]">
+  <div
+    class="bg-surface border-outline overflow-hidden rounded-[var(--radius-card)] border shadow-[var(--shadow-card)]"
+  >
     <div v-if="!loading && findings.length === 0" class="p-4">
       <EmptyState
         title="No findings match these filters"
@@ -88,49 +98,67 @@ function lineRange(finding: FindingView): string {
             caption
           }}
         </caption>
-        <thead class="bg-ink-100/60">
+        <thead class="bg-surface-secondary border-outline border-b">
           <tr>
             <th
               scope="col"
-              class="text-ink-600 bg-ink-100 sticky top-0 left-0 z-20 w-28 px-3 py-2 text-xs font-medium"
+              class="text-text-secondary bg-surface-secondary px-md py-md text-label-md sticky top-0 left-0 z-20 w-32 font-medium"
               :aria-sort="severitySorted ? 'descending' : 'none'"
             >
-              <button
-                type="button"
-                class="focus-visible:ring-brand-500 inline-flex items-center gap-1 rounded-[var(--radius-control)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
-                @click="emit('update:sort', '-severity')"
-              >
-                Severity
-                <AppIcon
-                  :name="severitySorted ? 'chevron-right' : 'minus'"
-                  :size="12"
-                  class="text-ink-400"
+              <div class="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  class="border-outline-strong text-secondary focus-visible:ring-secondary h-4 w-4 shrink-0 rounded border focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+                  aria-label="Select all findings on this page"
+                  :checked="allSelected"
+                  :disabled="findings.length === 0"
+                  @change="emit('toggle-select-all')"
                 />
-              </button>
+                <button
+                  type="button"
+                  class="focus-visible:ring-secondary inline-flex items-center gap-1 rounded-[var(--radius-control)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+                  @click="emit('update:sort', '-severity')"
+                >
+                  Severity
+                  <AppIcon
+                    :name="severitySorted ? 'chevron-right' : 'minus'"
+                    :size="12"
+                    class="text-text-muted"
+                  />
+                </button>
+              </div>
             </th>
-            <th scope="col" class="text-ink-600 w-48 px-3 py-2 text-xs font-medium">Control</th>
+            <th scope="col" class="text-text-secondary px-md py-md text-label-md w-48 font-medium">
+              Control
+            </th>
             <th
               scope="col"
-              class="text-ink-600 min-w-64 px-3 py-2 text-xs font-medium"
+              class="text-text-secondary px-md py-md text-label-md min-w-64 font-medium"
               :aria-sort="fileSorted ? fileDirection : 'none'"
             >
               <button
                 type="button"
-                class="focus-visible:ring-brand-500 inline-flex items-center gap-1 rounded-[var(--radius-control)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+                class="focus-visible:ring-secondary inline-flex items-center gap-1 rounded-[var(--radius-control)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
                 @click="toggleFileSort"
               >
                 Finding
                 <AppIcon
                   :name="fileSorted ? 'chevron-right' : 'minus'"
                   :size="12"
-                  class="text-ink-400"
+                  class="text-text-muted"
                 />
               </button>
             </th>
-            <th scope="col" class="text-ink-600 w-28 px-3 py-2 text-xs font-medium">Scanner</th>
-            <th scope="col" class="text-ink-600 w-28 px-3 py-2 text-xs font-medium">Confidence</th>
-            <th scope="col" class="text-ink-600 w-32 px-3 py-2 text-xs font-medium">Status</th>
-            <th scope="col" class="text-ink-600 w-20 px-3 py-2 text-xs font-medium">
+            <th scope="col" class="text-text-secondary px-md py-md text-label-md w-28 font-medium">
+              Scanner
+            </th>
+            <th scope="col" class="text-text-secondary px-md py-md text-label-md w-28 font-medium">
+              Confidence
+            </th>
+            <th scope="col" class="text-text-secondary px-md py-md text-label-md w-32 font-medium">
+              Status
+            </th>
+            <th scope="col" class="text-text-secondary px-md py-md text-label-md w-20 font-medium">
               <span class="sr-only">Actions</span>
             </th>
           </tr>
@@ -138,7 +166,7 @@ function lineRange(finding: FindingView): string {
 
         <tbody v-if="loading">
           <tr v-for="row in 6" :key="row">
-            <td colspan="7" class="border-ink-100 border-t px-3 py-3">
+            <td colspan="7" class="border-outline px-md py-md border-t">
               <div class="ds-skeleton h-4 rounded-[var(--radius-control)]" />
             </td>
           </tr>
@@ -151,41 +179,66 @@ function lineRange(finding: FindingView): string {
             :key="finding.id"
             tabindex="0"
             :aria-current="selectedId === finding.id ? 'true' : undefined"
+            :aria-selected="selectedIds.includes(finding.id) ? 'true' : 'false'"
             :style="{ transitionDelay: `${Math.min(index, 19) * 20}ms` }"
-            class="border-ink-100 hover:bg-ink-100/60 focus-visible:ring-brand-500 group cursor-pointer border-t align-top transition-[transform,opacity] duration-[var(--motion-base)] ease-[var(--ease-out)] focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+            :class="
+              selectedIds.includes(finding.id)
+                ? 'bg-teal-light/30 hover:bg-teal-light/40'
+                : 'hover:bg-surface-raised'
+            "
+            class="border-outline focus-visible:ring-secondary group cursor-pointer border-t align-top transition-[transform,opacity] duration-[var(--motion-base)] ease-[var(--ease-out)] focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
             @click="emit('select', finding)"
             @keydown.enter.prevent="emit('select', finding)"
           >
-            <td class="bg-surface group-hover:bg-ink-100 sticky left-0 z-10 px-3 py-3">
-              <SeverityBadge :severity="finding.severity" />
+            <td
+              :class="
+                selectedIds.includes(finding.id)
+                  ? 'bg-teal-light/30'
+                  : 'bg-surface group-hover:bg-canvas'
+              "
+              class="px-md py-md sticky left-0 z-10"
+            >
+              <div class="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  class="border-outline-strong text-secondary focus-visible:ring-secondary h-4 w-4 shrink-0 rounded border focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+                  :aria-label="`Select finding: ${finding.message}`"
+                  :checked="selectedIds.includes(finding.id)"
+                  @click.stop
+                  @change="emit('toggle-select', finding.id)"
+                />
+                <SeverityBadge :severity="finding.severity" />
+              </div>
             </td>
-            <td class="px-3 py-3">
-              <span class="text-ink-900 block font-mono text-xs">
+            <td class="px-md py-md">
+              <span class="text-secondary text-mono-sm block font-mono">
                 {{ finding.dpdpa?.code ?? 'Unmapped' }}
               </span>
-              <span v-if="finding.dpdpa" class="text-ink-500 mt-0.5 block text-xs">
+              <span v-if="finding.dpdpa" class="text-text-secondary text-body-sm mt-0.5 block">
                 {{ finding.dpdpa.title }}
               </span>
             </td>
-            <td class="px-3 py-3">
-              <span class="text-ink-900 line-clamp-2 block">{{ finding.message }}</span>
-              <span class="text-ink-500 mt-1 block font-mono text-xs">
+            <td class="px-md py-md">
+              <span class="text-on-surface text-body-sm line-clamp-2 block font-medium">{{
+                finding.message
+              }}</span>
+              <span class="text-text-muted text-mono-sm mt-1 block font-mono">
                 {{ finding.filePath }}:{{ lineRange(finding) }}
               </span>
             </td>
-            <td class="px-3 py-3">
+            <td class="px-md py-md">
               <ScannerLabel :scanner="finding.scanner" />
             </td>
-            <td class="px-3 py-3">
+            <td class="px-md py-md">
               <ConfidenceBadge :confidence="finding.confidence" />
             </td>
-            <td class="px-3 py-3">
+            <td class="px-md py-md">
               <StatusBadge :status="finding.status" />
             </td>
-            <td class="px-3 py-3">
+            <td class="px-md py-md">
               <button
                 type="button"
-                class="text-ink-600 hover:bg-ink-100 hover:text-ink-900 focus-visible:ring-brand-500 inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-control)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+                class="text-ink-600 hover:bg-surface-raised hover:text-ink-900 focus-visible:ring-secondary inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-control)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
                 :aria-label="`Open finding: ${finding.message}`"
                 @click.stop="emit('select', finding)"
               >
@@ -199,7 +252,7 @@ function lineRange(finding: FindingView): string {
 
     <div
       v-if="!loading && pagination.totalItems > 0 && findings.length > 0"
-      class="border-ink-200 text-ink-600 flex flex-wrap items-center justify-between gap-3 border-t px-3 py-2 text-xs"
+      class="border-outline text-text-secondary px-md py-sm text-body-sm flex flex-wrap items-center justify-between gap-3 border-t"
     >
       <p class="tabular-nums">{{ start }}–{{ end }} of {{ pagination.totalItems }}</p>
 
@@ -208,7 +261,7 @@ function lineRange(finding: FindingView): string {
           <span>Rows</span>
           <select
             :value="pagination.pageSize"
-            class="border-ink-200 text-ink-700 focus-visible:ring-brand-500 bg-surface rounded-[var(--radius-control)] border px-1.5 py-1 focus-visible:ring-2 focus-visible:outline-none"
+            class="border-outline text-ink-700 focus-visible:ring-secondary bg-surface rounded-[var(--radius-control)] border px-1.5 py-1 focus-visible:ring-2 focus-visible:outline-none"
             @change="changePageSize"
           >
             <option :value="25">25</option>
@@ -220,7 +273,7 @@ function lineRange(finding: FindingView): string {
         <div class="flex items-center gap-1">
           <button
             type="button"
-            class="border-ink-200 focus-visible:ring-brand-500 bg-surface inline-flex items-center gap-1 rounded-[var(--radius-control)] border px-2 py-1 font-medium focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+            class="border-outline focus-visible:ring-secondary bg-surface inline-flex items-center gap-1 rounded-[var(--radius-control)] border px-2 py-1 font-medium focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
             :disabled="!hasPrevious"
             @click="emit('update:page', pagination.page - 1)"
           >
@@ -229,7 +282,7 @@ function lineRange(finding: FindingView): string {
           </button>
           <button
             type="button"
-            class="border-ink-200 focus-visible:ring-brand-500 bg-surface inline-flex items-center gap-1 rounded-[var(--radius-control)] border px-2 py-1 font-medium focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+            class="border-outline focus-visible:ring-secondary bg-surface inline-flex items-center gap-1 rounded-[var(--radius-control)] border px-2 py-1 font-medium focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
             :disabled="!hasNext"
             @click="emit('update:page', pagination.page + 1)"
           >

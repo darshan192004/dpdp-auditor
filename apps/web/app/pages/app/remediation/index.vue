@@ -25,11 +25,24 @@ const loadError = computed(() => {
 <template>
   <div>
     <NewRemediationIndex :scans="scans" :loading="loading" :error="loadError" />
-    <nav v-if="(data?.data.pagination.totalPages ?? 0) > 1" aria-label="Pagination">
-      <button :disabled="page <= 1 || loading" @click="page--">Previous</button>
-      <span>Page {{ page }} of {{ data?.data.pagination.totalPages }}</span>
+    <nav
+      v-if="(data?.data.pagination.totalPages ?? 0) > 1"
+      aria-label="Remediation pages"
+      class="mt-4 flex flex-wrap items-center gap-3"
+    >
+      <button
+        :disabled="page <= 1 || loading"
+        class="border-outline bg-surface text-ink-600 hover:border-outline-strong focus-visible:ring-brand-500 rounded-[var(--radius-control)] border px-3 py-1.5 text-sm transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:outline-none disabled:opacity-40"
+        @click="page--"
+      >
+        Previous
+      </button>
+      <span class="text-ink-500 font-mono text-xs">
+        Page {{ page }} of {{ data?.data.pagination.totalPages }}
+      </span>
       <button
         :disabled="page >= (data?.data.pagination.totalPages ?? 1) || loading"
+        class="border-outline bg-surface text-ink-600 hover:border-outline-strong focus-visible:ring-brand-500 rounded-[var(--radius-control)] border px-3 py-1.5 text-sm transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:outline-none disabled:opacity-40"
         @click="page++"
       >
         Next

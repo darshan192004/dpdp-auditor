@@ -112,16 +112,16 @@ Redirect rules:
 ```
 
 - Sidebar collapses to an off-canvas drawer below 1024 px.
-- Sidebar shows a plan-usage meter at the bottom (scans used / limit) with an upgrade link.
-- Topbar contains the org switcher, a command palette trigger (`⌘K`), and the account menu.
+- Sidebar is a deep-navy rail (`bg-surface-dark`) with a teal brand mark, grouped navigation, and the technical-evidence disclaimer at the bottom.
+- Topbar contains the breadcrumb and the command palette trigger (`⌘K`); page actions sit in the page header.
 - A skip link (`Skip to content`) is the first focusable element.
 - The shell uses `<NuxtLoadingIndicator>` and a route-level error boundary.
 
 ### 3.2 `auth.vue` — login and onboarding
 
-- Split layout on desktop: product explanation on the left, action card on the right.
-- Single column below 768 px.
-- No navigation sidebar; a minimal logo and "Back to site" link.
+- Split layout on desktop: a deep-navy product panel on the left, the action card on the right.
+- Single column below 1024 px; the product panel compresses to a header band.
+- No navigation sidebar; the brand mark links back to the site.
 - Onboarding is a three-step wizard: create organisation → paste a repository URL → review resolved default branch. Each step is resumable.
 
 ### 3.3 `print.vue` — report preview
@@ -375,6 +375,11 @@ Badges always include text; colour is supplementary.
 ## 6. Design tokens
 
 Tailwind CSS 4 uses CSS-first configuration. Tokens live in `app/assets/css/main.css`.
+The product follows the Stitch "DPDP Auditor Platform Design": a light-first
+workbench with a deep-navy foundation (`#101b2b`), a dark navigation rail
+(`#0b1220`), slate separation (`#263548`), and one teal accent on a crisp canvas.
+Geist Sans/Mono carry all type. Dark values override the same semantic names
+under `[data-theme="dark"]`.
 
 ```css
 @import "tailwindcss";
@@ -383,92 +388,115 @@ Tailwind CSS 4 uses CSS-first configuration. Tokens live in `app/assets/css/main
 @import "@fontsource-variable/geist-mono";
 
 @theme {
-  /* Brand: signal green. No purple. */
-  --color-brand-50:  #0b2417;
-  --color-brand-100: #12331f;
-  --color-brand-500: #3dde78;
-  --color-brand-600: #5ce98c;
-  --color-brand-700: #6ee79a;
-  --color-brand-900: #c9f8da;
+  /* Brand: teal. No purple. */
+  --color-brand-50:  #f0fdfa;
+  --color-brand-100: #ccfbf1;
+  --color-brand-500: #0d9488;
+  --color-brand-600: #0f766e;
+  --color-brand-700: #115e59;
+  --color-brand-900: #0b3b38;
 
-  /* Surfaces: rail < canvas < card < raised. */
-  --color-canvas:         #0b0b0d;
-  --color-surface:        #141416;
-  --color-surface-raised: #1d1d20;
+  /* Surfaces: canvas < surface < raised. Borders provide separation. */
+  --color-canvas:         #f7f9fc;
+  --color-surface:        #ffffff;
+  --color-surface-raised: #f1f5f9;
 
-  /* Neutrals: 50 is the rail/deepest, 900 is primary text. Neutral, not green. */
-  --color-ink-50:  #000000;
-  --color-ink-100: #1a1a1d;
-  --color-ink-200: #26262a;
-  --color-ink-300: #36363c;
-  --color-ink-400: #8b8b95;
-  --color-ink-500: #9a9aa4;
-  --color-ink-600: #b4b4bd;
-  --color-ink-700: #cfcfd6;
-  --color-ink-800: #e4e4e9;
-  --color-ink-900: #f7f7f9;
+  /* Neutrals: 50 is on-accent white, 900 is the deepest heading ink. */
+  --color-ink-50:  #ffffff;
+  --color-ink-100: #f8fafc;
+  --color-ink-200: #e2e8f0;
+  --color-ink-300: #cbd5e1;
+  --color-ink-400: #64748b;
+  --color-ink-500: #94a3b8;
+  --color-ink-600: #475569;
+  --color-ink-700: #263548;
+  --color-ink-800: #101b2b;
+  --color-ink-900: #0b1220;
 
-  /* Risk scale — background, border, and text are contrast-checked pairs.
-     Solids are the reference data-viz colours (warm red/orange/sand, green, blue). */
-  --color-risk-critical-bg:     #2a1210;
-  --color-risk-critical-border: #5c231b;
-  --color-risk-critical-text:   #ff8f86;
-  --color-risk-critical-solid:  #f0654f;
+  /* Deep-navy foundation: action ink, dark rail, and rail separation. */
+  --color-primary:         #101b2b;
+  --color-primary-slate:   #263548;
+  --color-surface-dark:    #0b1220;
+  --color-on-primary:      #ffffff;
+  --color-on-surface-dark: #f8fafc;
+  --color-outline:         #e2e8f0;
+  --color-outline-strong:  #cbd5e1;
+  --color-text-secondary:  #475569;
+  --color-text-muted:      #64748b;
+  --color-secondary:       #0f766e;
+  --color-teal-light:      #ccfbf1;
+  --color-on-teal-light:   #115e59;
+  --color-success:         #059669;
+  --color-success-bg:      #ecfdf5;
+  --color-success-border:  #a7f3d0;
+  --color-success-text:    #065f46;
 
-  --color-risk-high-bg:     #2a1a10;
-  --color-risk-high-border: #5a3320;
-  --color-risk-high-text:   #ffb27a;
-  --color-risk-high-solid:  #e26841;
+  /* Risk scale — contrast-checked background / border / text pairs. */
+  --color-risk-critical-bg:     #fee2e2;
+  --color-risk-critical-border: #fecaca;
+  --color-risk-critical-text:   #991b1b;
+  --color-risk-critical-solid:  #dc2626;
+  --color-risk-high-bg:     #ffedd5;
+  --color-risk-high-border: #fed7aa;
+  --color-risk-high-text:   #9a3412;
+  --color-risk-high-solid:  #ea580c;
+  --color-risk-medium-bg:     #fef3c7;
+  --color-risk-medium-border: #fde68a;
+  --color-risk-medium-text:   #92400e;
+  --color-risk-medium-solid:  #d97706;
+  --color-risk-low-bg:     #dbeafe;
+  --color-risk-low-border: #bfdbfe;
+  --color-risk-low-text:   #1e40af;
+  --color-risk-low-solid:  #2563eb;
+  --color-risk-info-bg:     #e2e8f0;
+  --color-risk-info-border: #cbd5e1;
+  --color-risk-info-text:   #475569;
+  --color-risk-info-solid:  #64748b;
 
-  --color-risk-medium-bg:     #26200c;
-  --color-risk-medium-border: #55460f;
-  --color-risk-medium-text:   #f0d38a;
-  --color-risk-medium-solid:  #eecb83;
-
-  --color-risk-low-bg:     #0d2317;
-  --color-risk-low-border: #1e4a30;
-  --color-risk-low-text:   #8ff0b4;
-  --color-risk-low-solid:  #3dde78;
-
-  --color-risk-info-bg:     #111a2e;
-  --color-risk-info-border: #23345c;
-  --color-risk-info-text:   #9db4ff;
-  --color-risk-info-solid:  #5b7cf0;
-
-  /* Compliance status */
-  --color-status-compliant-bg:     #0b2417;
-  --color-status-compliant-border: #1e4a30;
-  --color-status-compliant-text:   #8ff0b4;
-  --color-status-partial-bg:       #26200c;
-  --color-status-partial-border:   #55460f;
-  --color-status-partial-text:     #f0d38a;
-  --color-status-noncompliant-bg:  #2a1210;
-  --color-status-noncompliant-border: #5c231b;
-  --color-status-noncompliant-text:   #ff8f86;
-  --color-status-na-bg:     #1a1a1d;
-  --color-status-na-border: #26262a;
-  --color-status-na-text:   #9a9aa4;
+  /* Readiness status. Names remain contract-compatible with the prior palette. */
+  --color-status-compliant-bg:     #d1fae5;
+  --color-status-compliant-border: #a7f3d0;
+  --color-status-compliant-text:   #065f46;
+  --color-status-partial-bg:       #fef3c7;
+  --color-status-partial-border:   #fde68a;
+  --color-status-partial-text:     #92400e;
+  --color-status-noncompliant-bg:  #fee2e2;
+  --color-status-noncompliant-border: #fecaca;
+  --color-status-noncompliant-text:   #991b1b;
+  --color-status-na-bg:     #f1f5f9;
+  --color-status-na-border: #e2e8f0;
+  --color-status-na-text:   #64748b;
 
   /* Confidence */
-  --color-confidence-direct-bg:   #0b2417;
-  --color-confidence-direct-text: #8ff0b4;
-  --color-confidence-inferred-bg: #26200c;
-  --color-confidence-inferred-text: #f0d38a;
-  --color-confidence-advisory-bg: #1a1a1d;
-  --color-confidence-advisory-text: #b4b4bd;
+  --color-confidence-direct-bg:   #d1fae5;
+  --color-confidence-direct-text: #065f46;
+  --color-confidence-inferred-bg: #dbeafe;
+  --color-confidence-inferred-text: #1e40af;
+  --color-confidence-advisory-bg: #f1f5f9;
+  --color-confidence-advisory-text: #475569;
 
   /* Typography */
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
-  /* Radii */
-  --radius-control: 0.375rem;  /* 6px  */
-  --radius-card:    0.75rem;   /* 12px */
+  /* Radii — crisp engineering corners: 6 controls, 10 cards, 12 dialogs. */
+  --radius-sm:      0.25rem;
+  --radius-control: 0.375rem;
+  --radius-md:      0.5rem;
+  --radius-card:    0.625rem;
+  --radius-dialog:  0.75rem;
   --radius-pill:    9999px;
 
-  /* Shadows: depth comes from borders, not glow. */
-  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.5);
-  --shadow-popover: 0 16px 40px -12px rgb(0 0 0 / 0.8);
+  /* Shadows */
+  --shadow-card: 0 1px 2px 0 rgb(16 27 43 / 0.04);
+  --shadow-popover: 0 16px 40px -12px rgb(16 27 43 / 0.18);
+
+  /* Motion — state 120ms, surface enter 220ms, surface exit 150ms. */
+  --motion-fast: 120ms;
+  --motion-base: 220ms;
+  --motion-exit: 150ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in:  cubic-bezier(0.4, 0, 1, 1);
 }
 ```
 
@@ -476,15 +504,15 @@ Tailwind CSS 4 uses CSS-first configuration. Tokens live in `app/assets/css/main
 
 | Purpose | Class |
 |---|---|
-| Primary button | `bg-brand-500 hover:bg-brand-600 text-ink-50` |
+| Primary button | `bg-primary hover:bg-primary-slate text-on-primary` |
 | Page background | `bg-canvas` |
-| Card | `bg-surface rounded-[var(--radius-card)] shadow-[var(--shadow-card)]` (no outline — the surface step separates it) |
-| Rail | `bg-ink-50` (pure black) |
-| Muted text | `text-ink-500` |
+| Card | `bg-surface border border-outline rounded-[var(--radius-card)] shadow-[var(--shadow-card)]` |
+| Sidebar | `bg-surface-dark border-r border-primary-slate text-on-surface-dark` |
+| Muted text | `text-text-muted` |
 | Body text | `text-ink-800` |
 | Critical badge | `bg-risk-critical-bg text-risk-critical-text border-risk-critical-border` |
-| Compliant badge | `bg-status-compliant-bg text-status-compliant-text border-status-compliant-border` |
-| Focus ring | `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2` |
+| Status badge | `bg-status-compliant-bg text-status-compliant-text border-status-compliant-border` |
+| Focus ring | `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2` |
 
 ### 6.2 Typography scale
 
@@ -504,20 +532,20 @@ Do not skip heading levels. The page has exactly one `h1`.
 
 - Spacing follows the 4 px scale: 1, 2, 3, 4, 6, 8, 12, 16, 24.
 - Cards use 16–24 px padding; tables use 12 px cell padding.
-- Controls use 6 px radius; cards 12 px; badges and avatars are pills.
+- Controls use 6 px radius; cards 10 px; dialogs and drawers 12 px; badges and avatars are pills.
 - No arbitrary pixel values. No `rounded-2xl` everywhere.
 
 ### 6.4 Dark mode
 
-The product ships dark-only: the token values above are the dark palette, and
-`color-scheme: dark` is set in `main.css`. A light theme is not a supported
-surface. Risk and status pairs were re-checked for contrast on `--color-surface`
-(text ≥ 4.5:1, borders and solid dots ≥ 3:1).
+The product is light-first. The token values above are the default light palette;
+`[data-theme="dark"]` overrides the same semantic names, and `color-scheme` is set
+in `main.css`. Risk and status pairs were re-checked for contrast on
+`--color-surface` (text ≥ 4.5:1, borders and solid dots ≥ 3:1).
 
-Elevation is a four-step surface ladder — rail `--color-ink-50` (pure black) →
+Elevation is a four-step surface ladder — dark rail `--color-surface-dark` →
 canvas `--color-canvas` → card `--color-surface` → raised `--color-surface-raised`.
-Cards carry no outline; the step between canvas and card is what separates them.
-Hairlines (`--color-ink-200`) are reserved for table dividers and form controls.
+Cards carry a 1 px `--color-outline` border plus the resting shadow; floating
+overlays (drawer, command palette, dialog) lift with `--shadow-popover`.
 
 ---
 

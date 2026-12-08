@@ -36,7 +36,7 @@ export function breadcrumbsFor(path: string): Crumb[] {
     crumbs.push({ label: 'Readiness', to: '/app/readiness/inventory' });
     const labels: Record<string, string> = {
       inventory: 'Data Inventory',
-      gaps: 'Compliance Gaps',
+      gaps: 'Gaps found',
       'fix-plan': 'Fix Plan',
       attestations: 'Attestations',
       exports: 'Exports',

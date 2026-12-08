@@ -35,10 +35,26 @@ const loadError = computed(() => {
       :error="loadError"
       @update:action="action = $event"
     />
-    <nav v-if="(data?.pagination.totalPages ?? 0) > 1" aria-label="Pagination">
-      <button :disabled="page <= 1 || loading" @click="page--">Previous</button>
-      <span>Page {{ page }} of {{ data?.pagination.totalPages }}</span>
-      <button :disabled="page >= (data?.pagination.totalPages ?? 1) || loading" @click="page++">
+    <nav
+      v-if="(data?.pagination.totalPages ?? 0) > 1"
+      aria-label="Audit log pages"
+      class="mt-4 flex flex-wrap items-center gap-3"
+    >
+      <button
+        :disabled="page <= 1 || loading"
+        class="border-outline bg-surface text-ink-600 hover:border-outline-strong focus-visible:ring-brand-500 rounded-[var(--radius-control)] border px-3 py-1.5 text-sm transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:outline-none disabled:opacity-40"
+        @click="page--"
+      >
+        Previous
+      </button>
+      <span class="text-ink-500 font-mono text-xs">
+        Page {{ page }} of {{ data?.pagination.totalPages }}
+      </span>
+      <button
+        :disabled="page >= (data?.pagination.totalPages ?? 1) || loading"
+        class="border-outline bg-surface text-ink-600 hover:border-outline-strong focus-visible:ring-brand-500 rounded-[var(--radius-control)] border px-3 py-1.5 text-sm transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:outline-none disabled:opacity-40"
+        @click="page++"
+      >
         Next
       </button>
     </nav>

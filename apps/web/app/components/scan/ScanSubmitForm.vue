@@ -199,7 +199,7 @@ async function submit(): Promise<void> {
           placeholder="https://github.com/acme/payments-service"
           :aria-describedby="urlDescribedBy"
           :aria-invalid="errors.source || errors.githubUrl ? 'true' : undefined"
-          class="border-ink-200 text-ink-900 placeholder:text-ink-400 focus-visible:ring-brand-500 bg-surface w-full rounded-[var(--radius-control)] border px-3 py-2 font-mono text-sm focus-visible:ring-2 focus-visible:outline-none"
+          class="border-outline text-ink-900 placeholder:text-ink-400 focus-visible:ring-brand-500 bg-surface w-full rounded-[var(--radius-control)] border px-3 py-2 font-mono text-sm focus-visible:ring-2 focus-visible:outline-none"
         />
         <p id="scan-url-help" class="text-ink-500 mt-1 text-xs">Public GitHub repositories only.</p>
         <p
@@ -222,7 +222,7 @@ async function submit(): Promise<void> {
           name="repositoryId"
           :aria-describedby="repoDescribedBy"
           :aria-invalid="errors.source ? 'true' : undefined"
-          class="border-ink-200 text-ink-900 focus-visible:ring-brand-500 bg-surface w-full rounded-[var(--radius-control)] border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
+          class="border-outline text-ink-900 focus-visible:ring-brand-500 bg-surface w-full rounded-[var(--radius-control)] border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
         >
           <option value="">Paste a URL instead</option>
           <option v-for="repo in repos" :key="repo.id" :value="repo.id">
@@ -253,7 +253,7 @@ async function submit(): Promise<void> {
           :placeholder="selectedRepo?.defaultBranch ?? 'Default branch'"
           :aria-describedby="refDescribedBy"
           :aria-invalid="errors.ref ? 'true' : undefined"
-          class="border-ink-200 text-ink-900 placeholder:text-ink-400 focus-visible:ring-brand-500 bg-surface w-full rounded-[var(--radius-control)] border px-3 py-2 font-mono text-sm focus-visible:ring-2 focus-visible:outline-none"
+          class="border-outline text-ink-900 placeholder:text-ink-400 focus-visible:ring-brand-500 bg-surface w-full rounded-[var(--radius-control)] border px-3 py-2 font-mono text-sm focus-visible:ring-2 focus-visible:outline-none"
         />
         <p
           v-if="errors.ref"
@@ -272,7 +272,7 @@ async function submit(): Promise<void> {
             v-for="option in PROFILES"
             :key="option.value"
             :title="option.hint"
-            class="border-ink-200 bg-surface-raised has-[:checked]:border-brand-500 has-[:checked]:text-ink-900 text-ink-600 inline-flex cursor-pointer items-center gap-2 rounded-[var(--radius-control)] border px-3 py-1.5 text-sm"
+            class="border-outline bg-surface-raised has-[:checked]:border-brand-500 has-[:checked]:text-ink-900 text-ink-600 inline-flex cursor-pointer items-center gap-2 rounded-[var(--radius-control)] border px-3 py-1.5 text-sm"
           >
             <input
               v-model="form.profile"
@@ -297,7 +297,7 @@ async function submit(): Promise<void> {
       <button
         type="submit"
         :disabled="disabled"
-        class="bg-brand-500 hover:bg-brand-600 focus-visible:ring-brand-500 text-ink-50 inline-flex items-center rounded-[var(--radius-control)] px-3 py-1.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+        class="bg-primary hover:bg-primary-slate focus-visible:ring-secondary text-on-primary inline-flex items-center rounded-[var(--radius-control)] px-3 py-1.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
       >
         Start scan
       </button>

@@ -45,8 +45,10 @@ const TONE_CLASS = {
     :transition="transition"
     :whileHover="reduceMotion ? {} : { y: -2 }"
   >
-    <p class="text-ink-400 font-mono text-xs tracking-widest uppercase">{{ label }}</p>
-    <p class="text-ink-900 mt-2 text-2xl font-semibold tabular-nums">{{ value }}</p>
+    <p class="text-ink-500 font-mono text-[11px] tracking-wider uppercase">{{ label }}</p>
+    <p class="text-ink-900 mt-2 font-mono text-2xl font-semibold tracking-tight tabular-nums">
+      {{ value }}
+    </p>
     <p class="text-ink-500 mt-1 text-xs">{{ caption }}</p>
   </motion.div>
 </template>
