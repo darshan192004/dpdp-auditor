@@ -26,7 +26,7 @@ const view = computed(() => (props.health ? formatHealth(props.health) : null));
     </div>
 
     <dl
-      class="divide-ink-200 bg-surface divide-y rounded-[var(--radius-card)] shadow-[var(--shadow-card)]"
+      class="divide-outline bg-surface divide-y rounded-[var(--radius-card)] shadow-[var(--shadow-card)]"
     >
       <div class="flex items-center justify-between gap-4 px-4 py-3">
         <dt class="text-ink-500 text-sm">Version</dt>

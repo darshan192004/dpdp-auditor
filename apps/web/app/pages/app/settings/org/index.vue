@@ -11,5 +11,5 @@ const loading = computed(() => request.status.value === 'pending');
 </script>
 
 <template>
-  <NewSettings :org-name="org?.name ?? ''" :loading="loading" />
+  <NewSettings :org="org" :loading="loading" />
 </template>

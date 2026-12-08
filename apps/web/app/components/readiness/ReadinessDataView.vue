@@ -11,19 +11,19 @@ defineProps<{
 </script>
 
 <template>
-  <div class="min-w-0">
+  <div class="surface-enter min-w-0">
     <DashboardPageHeader :title="title" :subtitle="summary" />
 
     <DsEmptyState v-if="rows.length === 0" title="No rows for this scan" />
 
     <div
       v-else
-      class="bg-surface border-ink-200 overflow-hidden rounded-[var(--radius-card)] border shadow-[var(--shadow-card)]"
+      class="bg-surface border-outline surface-enter surface-enter-delay-1 overflow-hidden rounded-[var(--radius-card)] border shadow-[var(--shadow-card)]"
     >
       <div class="overflow-x-auto">
         <table class="w-full min-w-[560px] text-left text-sm">
           <thead
-            class="bg-surface-raised text-ink-500 border-ink-200 border-b font-mono text-[11px] tracking-wider uppercase"
+            class="bg-surface-raised text-ink-500 border-outline border-b font-mono text-[11px] tracking-wider uppercase"
           >
             <tr>
               <th
@@ -36,11 +36,12 @@ defineProps<{
               </th>
             </tr>
           </thead>
-          <tbody class="divide-ink-200 divide-y">
+          <tbody class="divide-outline divide-y">
             <tr
               v-for="(row, index) in rows"
               :key="index"
-              class="hover:bg-surface-raised transition-colors duration-[var(--motion-fast)]"
+              class="hover:bg-surface-raised surface-enter transition-colors duration-[var(--motion-fast)]"
+              :style="{ animationDelay: `${Math.min(index, 8) * 40}ms` }"
             >
               <td
                 v-for="column in columns"

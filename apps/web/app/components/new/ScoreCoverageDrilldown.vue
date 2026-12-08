@@ -15,13 +15,13 @@ defineProps<{
 </script>
 
 <template>
-  <div class="min-w-0">
+  <div class="surface-enter min-w-0">
     <DashboardPageHeader
       title="Score and coverage"
       subtitle="How the readiness score was assembled from section evidence."
     />
 
-    <DsCard class="mt-6">
+    <DsCard class="surface-enter surface-enter-delay-1 mt-6">
       <div class="flex flex-wrap items-end gap-4">
         <span class="text-ink-900 font-mono text-4xl leading-none font-semibold tabular-nums">
           {{ score === null ? '—' : score.toFixed(1) }}
@@ -34,7 +34,7 @@ defineProps<{
 
     <h2 class="text-ink-900 mt-8 text-xl font-semibold tracking-tight">Section scores</h2>
     <DsCard class="mt-3">
-      <ul class="divide-ink-200 divide-y">
+      <ul class="divide-outline divide-y">
         <li
           v-for="section in sections"
           :key="section.code"
@@ -53,7 +53,7 @@ defineProps<{
 
     <h2 class="text-ink-900 mt-8 text-xl font-semibold tracking-tight">Contributing findings</h2>
     <DsCard class="mt-3">
-      <ul class="divide-ink-200 divide-y">
+      <ul class="divide-outline divide-y">
         <li
           v-for="finding in findings"
           :key="finding.id"

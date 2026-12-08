@@ -13,7 +13,7 @@ function expiryLabel(expiresAt: string | null): string {
 </script>
 
 <template>
-  <div class="min-w-0">
+  <div class="surface-enter min-w-0">
     <DashboardPageHeader
       title="Attestations"
       subtitle="Human statements recorded for this repository."
@@ -21,7 +21,7 @@ function expiryLabel(expiresAt: string | null): string {
       <template v-if="canWrite" #actions>
         <button
           type="button"
-          class="bg-brand-500 hover:bg-brand-600 focus-visible:ring-brand-500 text-ink-50 inline-flex items-center rounded-[var(--radius-control)] px-4 py-2 text-sm font-medium shadow-[var(--shadow-card)] transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+          class="bg-primary hover:bg-primary-slate focus-visible:ring-secondary text-on-primary inline-flex items-center rounded-[var(--radius-control)] px-4 py-2 text-sm font-medium shadow-[var(--shadow-card)] transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
         >
           Record attestation
         </button>
@@ -36,14 +36,19 @@ function expiryLabel(expiresAt: string | null): string {
 
     <div
       v-else
-      class="bg-surface border-ink-200 overflow-hidden rounded-[var(--radius-card)] border shadow-[var(--shadow-card)]"
+      class="bg-surface border-outline surface-enter surface-enter-delay-1 overflow-hidden rounded-[var(--radius-card)] border shadow-[var(--shadow-card)]"
     >
-      <ul class="divide-ink-200 divide-y">
-        <li v-for="row in rows" :key="row.id" class="px-5 py-4">
+      <ul class="divide-outline divide-y">
+        <li
+          v-for="(row, index) in rows"
+          :key="row.id"
+          class="surface-enter px-5 py-4"
+          :style="{ animationDelay: `${Math.min(index, 8) * 70}ms` }"
+        >
           <div class="flex flex-wrap items-start justify-between gap-3">
             <p class="text-ink-900 font-mono text-sm font-medium">{{ row.key }}</p>
             <span
-              class="border-ink-200 bg-surface-raised text-ink-600 rounded-[var(--radius-pill)] border px-2 py-0.5 font-mono text-[11px] tracking-wide uppercase"
+              class="border-outline bg-surface-raised text-ink-600 rounded-[var(--radius-pill)] border px-2 py-0.5 font-mono text-[11px] tracking-wide uppercase"
             >
               Attested {{ row.answer ? 'yes' : 'no' }}
             </span>

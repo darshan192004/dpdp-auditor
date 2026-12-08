@@ -44,7 +44,7 @@ async function acceptInvite(): Promise<void> {
 
       <div
         v-if="result"
-        class="bg-surface border-ink-200 overflow-hidden rounded-[var(--radius-card)] border shadow-[var(--shadow-card)]"
+        class="bg-surface border-outline overflow-hidden rounded-[var(--radius-card)] border shadow-[var(--shadow-card)]"
       >
         <div class="bg-brand-50 border-brand-100 border-b px-5 py-3">
           <p class="text-brand-700 text-sm font-medium">Invitation accepted!</p>
@@ -58,9 +58,9 @@ async function acceptInvite(): Promise<void> {
 
       <div
         v-else
-        class="bg-surface border-ink-200 overflow-hidden rounded-[var(--radius-card)] border shadow-[var(--shadow-card)]"
+        class="bg-surface border-outline overflow-hidden rounded-[var(--radius-card)] border shadow-[var(--shadow-card)]"
       >
-        <div class="border-ink-200 border-b px-5 py-4">
+        <div class="border-outline border-b px-5 py-4">
           <h2 class="text-ink-900 text-sm font-semibold tracking-tight">Accept invitation</h2>
         </div>
 
@@ -80,7 +80,7 @@ async function acceptInvite(): Promise<void> {
           <button
             type="button"
             :disabled="pending"
-            class="bg-brand-500 hover:bg-brand-600 focus-visible:ring-brand-500 text-ink-50 inline-flex w-full items-center justify-center rounded-[var(--radius-control)] px-4 py-2.5 text-sm font-medium shadow-[var(--shadow-card)] transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+            class="bg-primary hover:bg-primary-slate focus-visible:ring-secondary text-on-primary inline-flex w-full items-center justify-center rounded-[var(--radius-control)] px-4 py-2.5 text-sm font-medium shadow-[var(--shadow-card)] transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
             @click="acceptInvite"
           >
             {{ pending ? 'Accepting…' : 'Accept invitation' }}

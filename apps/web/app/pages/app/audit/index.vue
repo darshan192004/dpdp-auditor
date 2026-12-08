@@ -42,7 +42,7 @@ const loadError = computed(() => {
     >
       <button
         :disabled="page <= 1 || loading"
-        class="border-ink-200 bg-surface text-ink-600 hover:border-ink-300 focus-visible:ring-brand-500 rounded-[var(--radius-control)] border px-3 py-1.5 text-sm transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:outline-none disabled:opacity-40"
+        class="border-outline bg-surface text-ink-600 hover:border-outline-strong focus-visible:ring-brand-500 rounded-[var(--radius-control)] border px-3 py-1.5 text-sm transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:outline-none disabled:opacity-40"
         @click="page--"
       >
         Previous
@@ -52,7 +52,7 @@ const loadError = computed(() => {
       </span>
       <button
         :disabled="page >= (data?.pagination.totalPages ?? 1) || loading"
-        class="border-ink-200 bg-surface text-ink-600 hover:border-ink-300 focus-visible:ring-brand-500 rounded-[var(--radius-control)] border px-3 py-1.5 text-sm transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:outline-none disabled:opacity-40"
+        class="border-outline bg-surface text-ink-600 hover:border-outline-strong focus-visible:ring-brand-500 rounded-[var(--radius-control)] border px-3 py-1.5 text-sm transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:outline-none disabled:opacity-40"
         @click="page++"
       >
         Next

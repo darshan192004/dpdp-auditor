@@ -17,7 +17,7 @@ defineProps<{ detectors: DetectorExplanation[] }>();
     <article
       v-for="detector in detectors"
       :key="detector.id"
-      class="bg-surface border-ink-200 rounded-[var(--radius-card)] p-3 text-sm shadow-[var(--shadow-card)]"
+      class="bg-surface border-outline rounded-[var(--radius-card)] p-3 text-sm shadow-[var(--shadow-card)]"
     >
       <h3 class="text-ink-900 font-mono">{{ detector.id }}</h3>
       <p class="text-ink-700 mt-1">

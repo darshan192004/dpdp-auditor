@@ -127,7 +127,7 @@ const severityClass = (s: string) => {
     case 'low':
       return 'bg-risk-low-bg text-risk-low-text border border-risk-low-border';
     default:
-      return 'bg-ink-100 text-ink-700 border border-ink-200';
+      return 'bg-neutral-bg text-neutral-text border border-outline';
   }
 };
 
@@ -140,7 +140,7 @@ const verdictClass = (v: string | undefined) => {
     case 'PASS':
       return 'bg-risk-low-bg text-risk-low-text border border-risk-low-border';
     default:
-      return 'bg-ink-100 text-ink-700 border border-ink-200';
+      return 'bg-neutral-bg text-neutral-text border border-outline';
   }
 };
 
@@ -155,47 +155,54 @@ function hasColumn(rows: SectionRow[] | undefined, key: keyof SectionRow): boole
     <template v-else-if="report">
       <!-- P5-21: keep the PDF workflow beside the preview (review follow-up). -->
       <section
-        class="report-export border-ink-200 bg-surface mb-6 rounded-[var(--radius-card)] border px-5 py-4 shadow-[var(--shadow-card)] print:hidden"
+        class="report-export border-outline bg-surface surface-enter mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border px-5 py-4 shadow-[var(--shadow-card)] print:hidden"
         aria-label="PDF export"
       >
-        <p class="text-ink-500 font-mono text-[11px] tracking-wider uppercase">
-          PDF export for scan {{ report.scan.id }}
-        </p>
+        <div>
+          <p class="text-text-muted text-mono-sm font-mono uppercase">
+            DPDPA Technical Evidence Report
+          </p>
+          <p class="text-on-surface text-body-sm mt-1 font-mono">Report {{ report.report.id }}</p>
+        </div>
         <DownloadButton
-          class="mt-4"
           :scan-id="report.scan.id"
           :report-id="report.report.id"
           :can-export="report.scan.status === 'completed'"
         />
       </section>
       <article class="report-preview">
-        <header class="mb-8">
-          <h1 class="text-3xl font-semibold">
+        <header class="border-outline mb-8 border-b pb-6">
+          <p class="text-secondary text-mono-sm font-mono uppercase">
+            DPDPA Technical Evidence Report
+          </p>
+          <h1 class="text-on-surface font-headline text-headline-lg mt-1">
             {{ report.scan.repository.fullName }} — DPDPA Readiness Report
           </h1>
-          <dl class="text-ink-500 mt-4 grid grid-cols-2 gap-2 text-sm">
+          <dl
+            class="text-text-secondary text-body-sm mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+          >
             <div>
-              <dt class="font-medium">Scan</dt>
+              <dt class="text-text-muted text-label-md tracking-wider uppercase">Scan</dt>
               <dd>{{ report.scan.id }}</dd>
             </div>
             <div>
-              <dt class="font-medium">Branch</dt>
+              <dt class="text-text-muted text-label-md tracking-wider uppercase">Branch</dt>
               <dd>{{ report.scan.ref }}</dd>
             </div>
             <div>
-              <dt class="font-medium">Commit</dt>
+              <dt class="text-text-muted text-label-md tracking-wider uppercase">Commit</dt>
               <dd class="font-mono">{{ report.scan.commitSha?.slice(0, 8) ?? '—' }}</dd>
             </div>
             <div>
-              <dt class="font-medium">Score</dt>
+              <dt class="text-text-muted text-label-md tracking-wider uppercase">Score</dt>
               <dd>{{ report.scan.score ?? '—' }} (Grade {{ report.scan.grade ?? '—' }})</dd>
             </div>
             <div>
-              <dt class="font-medium">Generated</dt>
+              <dt class="text-text-muted text-label-md tracking-wider uppercase">Generated</dt>
               <dd>{{ formatTimestamp(report.generatedAt) }}</dd>
             </div>
             <div>
-              <dt class="font-medium">Organization</dt>
+              <dt class="text-text-muted text-label-md tracking-wider uppercase">Organization</dt>
               <dd>{{ report.organization.name }}</dd>
             </div>
           </dl>
@@ -213,21 +220,26 @@ function hasColumn(rows: SectionRow[] | undefined, key: keyof SectionRow): boole
               {{ section.title }}
             </h2>
 
-            <p v-if="section.text" class="text-ink-600">{{ section.text }}</p>
+            <p v-if="section.text" class="text-text-secondary">{{ section.text }}</p>
 
             <dl
               v-if="section.id === 'executive_summary' && section.rows"
-              class="text-ink-500 grid grid-cols-2 gap-2 text-sm"
+              class="text-text-secondary text-body-sm grid grid-cols-2 gap-2"
             >
               <template v-for="row in section.rows" :key="row.section">
-                <dt class="font-medium">{{ row.section }}</dt>
+                <dt class="text-text-muted text-label-md tracking-wider uppercase">
+                  {{ row.section }}
+                </dt>
                 <dd>{{ row.remedy ?? '—' }}</dd>
               </template>
             </dl>
 
-            <table v-else-if="section.rows && section.rows.length > 0" class="w-full text-sm">
+            <table
+              v-else-if="section.rows && section.rows.length > 0"
+              class="block w-full overflow-x-auto text-sm"
+            >
               <thead>
-                <tr class="text-ink-500 border-ink-200 border-b text-left">
+                <tr class="text-text-secondary border-outline text-label-md border-b text-left">
                   <th v-if="hasColumn(section.rows, 'section')" class="pb-2">Section</th>
                   <th v-if="hasColumn(section.rows, 'controlCode')" class="pb-2">Control</th>
                   <th v-if="hasColumn(section.rows, 'verdict')" class="pb-2">Verdict</th>
@@ -239,7 +251,7 @@ function hasColumn(rows: SectionRow[] | undefined, key: keyof SectionRow): boole
                 <tr
                   v-for="(row, index) in section.rows"
                   :key="`${section.id}-${index}`"
-                  class="border-ink-100 border-b"
+                  class="border-outline border-b"
                 >
                   <td v-if="hasColumn(section.rows, 'section')" class="py-2">
                     {{ row.section ?? '—' }}
@@ -268,9 +280,9 @@ function hasColumn(rows: SectionRow[] | undefined, key: keyof SectionRow): boole
 
             <div v-for="group in section.groups ?? []" :key="`${section.id}-${group.section}`">
               <h3 class="mt-4 mb-2 text-base font-semibold">Section {{ group.section }}</h3>
-              <table class="w-full text-sm">
+              <table class="block w-full overflow-x-auto text-sm">
                 <thead>
-                  <tr class="text-ink-500 border-ink-200 border-b text-left">
+                  <tr class="text-text-secondary border-outline text-label-md border-b text-left">
                     <th class="pb-2">Control</th>
                     <th class="pb-2">Verdict</th>
                     <th class="pb-2">Reason</th>
@@ -280,7 +292,7 @@ function hasColumn(rows: SectionRow[] | undefined, key: keyof SectionRow): boole
                   <tr
                     v-for="row in group.rows"
                     :key="row.controlCode ?? `${group.section}-${row.reasonCode}`"
-                    class="border-ink-100 border-b"
+                    class="border-outline border-b"
                   >
                     <td class="py-2 font-mono text-xs">{{ row.controlCode ?? '—' }}</td>
                     <td class="py-2">{{ row.verdict ?? '—' }}</td>
@@ -290,9 +302,12 @@ function hasColumn(rows: SectionRow[] | undefined, key: keyof SectionRow): boole
               </table>
             </div>
 
-            <table v-if="section.table && section.table.length > 0" class="mt-4 w-full text-sm">
+            <table
+              v-if="section.table && section.table.length > 0"
+              class="mt-4 block w-full overflow-x-auto text-sm"
+            >
               <thead>
-                <tr class="text-ink-500 border-ink-200 border-b text-left">
+                <tr class="text-text-secondary border-outline text-label-md border-b text-left">
                   <th class="pb-2">Provision</th>
                   <th class="pb-2">Effective from</th>
                   <th class="pb-2">Source</th>
@@ -303,7 +318,7 @@ function hasColumn(rows: SectionRow[] | undefined, key: keyof SectionRow): boole
                 <tr
                   v-for="commencement in section.table"
                   :key="commencement.provision"
-                  class="border-ink-100 border-b"
+                  class="border-outline border-b"
                 >
                   <td class="py-2">{{ commencement.provision }}</td>
                   <td class="py-2">{{ commencement.effectiveFrom }}</td>
@@ -325,31 +340,37 @@ function hasColumn(rows: SectionRow[] | undefined, key: keyof SectionRow): boole
             <h2 id="score-heading" class="mb-4 text-xl font-semibold">Readiness score</h2>
             <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
               <div
-                class="bg-surface-raised border-ink-200 rounded-[var(--radius-control)] border p-4"
+                class="bg-surface-raised border-outline rounded-[var(--radius-control)] border p-4"
               >
-                <p class="text-ink-900 text-3xl font-bold">{{ legacyReport.scan.score ?? '—' }}</p>
-                <p class="text-ink-500 text-sm">Overall score</p>
+                <p class="text-on-surface font-score text-score-lg">
+                  {{ legacyReport.scan.score ?? '—' }}
+                </p>
+                <p class="text-text-muted text-body-sm">Overall score</p>
               </div>
               <div
-                class="bg-surface-raised border-ink-200 rounded-[var(--radius-control)] border p-4"
+                class="bg-surface-raised border-outline rounded-[var(--radius-control)] border p-4"
               >
-                <p class="text-ink-900 text-3xl font-bold">{{ legacyReport.scan.grade ?? '—' }}</p>
-                <p class="text-ink-500 text-sm">Grade</p>
+                <p class="text-on-surface font-score text-score-lg">
+                  {{ legacyReport.scan.grade ?? '—' }}
+                </p>
+                <p class="text-text-muted text-body-sm">Grade</p>
               </div>
               <div
-                class="bg-surface-raised border-ink-200 rounded-[var(--radius-control)] border p-4"
+                class="bg-surface-raised border-outline rounded-[var(--radius-control)] border p-4"
               >
-                <p class="text-ink-900 text-3xl font-bold">{{ legacyReport.scan.counts.total }}</p>
-                <p class="text-ink-500 text-sm">Total findings</p>
+                <p class="text-on-surface font-score text-score-lg">
+                  {{ legacyReport.scan.counts.total }}
+                </p>
+                <p class="text-text-muted text-body-sm">Total findings</p>
               </div>
             </div>
           </section>
 
           <section class="mb-8" aria-labelledby="section-scores-heading">
             <h2 id="section-scores-heading" class="mb-4 text-xl font-semibold">Section scores</h2>
-            <table class="w-full text-sm">
+            <table class="block w-full overflow-x-auto text-sm">
               <thead>
-                <tr class="text-ink-500 border-ink-200 border-b text-left">
+                <tr class="text-text-secondary border-outline text-label-md border-b text-left">
                   <th class="pb-2">Section</th>
                   <th class="pb-2 text-right">Score</th>
                 </tr>
@@ -358,7 +379,7 @@ function hasColumn(rows: SectionRow[] | undefined, key: keyof SectionRow): boole
                 <tr
                   v-for="[section, score] in Object.entries(legacyReport.scan.sectionScores)"
                   :key="section"
-                  class="border-ink-100 border-b"
+                  class="border-outline border-b"
                 >
                   <td class="py-2 font-medium">{{ section }}</td>
                   <td class="py-2 text-right">{{ formatSectionScore(score) }}</td>
@@ -369,12 +390,12 @@ function hasColumn(rows: SectionRow[] | undefined, key: keyof SectionRow): boole
 
           <section class="mb-8" aria-labelledby="findings-heading">
             <h2 id="findings-heading" class="mb-4 text-xl font-semibold">Top Findings</h2>
-            <div v-if="legacyReport.topFindings.length === 0" class="text-ink-500">
+            <div v-if="legacyReport.topFindings.length === 0" class="text-text-muted">
               No findings.
             </div>
-            <table v-else class="w-full text-sm">
+            <table v-else class="block w-full overflow-x-auto text-sm">
               <thead>
-                <tr class="text-ink-500 border-ink-200 border-b text-left">
+                <tr class="text-text-secondary border-outline text-label-md border-b text-left">
                   <th class="pb-2">Severity</th>
                   <th class="pb-2">Message</th>
                   <th class="pb-2">Scanner</th>
@@ -386,7 +407,7 @@ function hasColumn(rows: SectionRow[] | undefined, key: keyof SectionRow): boole
                 <tr
                   v-for="f in legacyReport.topFindings"
                   :key="f.id"
-                  class="border-ink-100 border-b"
+                  class="border-outline border-b"
                 >
                   <td class="py-2">
                     <span
@@ -406,14 +427,16 @@ function hasColumn(rows: SectionRow[] | undefined, key: keyof SectionRow): boole
 
           <section class="mb-8" aria-labelledby="methodology-heading">
             <h2 id="methodology-heading" class="mb-4 text-xl font-semibold">Methodology</h2>
-            <p class="text-ink-600">{{ legacyReport.methodology.summary }}</p>
-            <dl class="text-ink-500 mt-4 grid grid-cols-2 gap-2 text-sm">
+            <p class="text-text-secondary">{{ legacyReport.methodology.summary }}</p>
+            <dl
+              class="text-text-secondary text-body-sm mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+            >
               <div>
-                <dt class="font-medium">Rule Pack</dt>
+                <dt class="text-text-muted text-label-md tracking-wider uppercase">Rule Pack</dt>
                 <dd>{{ legacyReport.methodology.rulePackVersion ?? '—' }}</dd>
               </div>
               <div>
-                <dt class="font-medium">Scoring</dt>
+                <dt class="text-text-muted text-label-md tracking-wider uppercase">Scoring</dt>
                 <dd>{{ legacyReport.methodology.scoringVersion ?? '—' }}</dd>
               </div>
             </dl>
@@ -421,16 +444,16 @@ function hasColumn(rows: SectionRow[] | undefined, key: keyof SectionRow): boole
 
           <section class="mb-8" aria-labelledby="disclaimer-heading">
             <h2 id="disclaimer-heading" class="mb-4 text-xl font-semibold">Disclaimer</h2>
-            <p class="text-ink-600">{{ legacyReport.disclaimer }}</p>
+            <p class="text-text-secondary">{{ legacyReport.disclaimer }}</p>
           </section>
         </template>
 
-        <footer class="border-ink-200 text-ink-500 border-t pt-4 text-xs">
+        <footer class="border-outline text-text-muted border-t pt-4 text-xs">
           Report generated on {{ formatTimestamp(report.generatedAt) }} by DPDPA Auditor.
         </footer>
       </article>
     </template>
-    <p v-else class="text-ink-500">Report not found.</p>
+    <p v-else class="text-text-muted">Report not found.</p>
   </div>
 </template>
 

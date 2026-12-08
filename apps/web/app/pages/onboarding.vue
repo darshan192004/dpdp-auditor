@@ -110,7 +110,7 @@ async function signOut(): Promise<void> {
           autocomplete="organization"
           :maxlength="ORG_NAME_MAX"
           :disabled="submitting"
-          class="border-ink-200 text-ink-900 placeholder:text-ink-400 focus-visible:ring-brand-500 disabled:bg-ink-100 bg-surface w-full rounded-[var(--radius-control)] border px-3 py-2 text-sm transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:outline-none"
+          class="border-outline text-ink-900 placeholder:text-ink-400 focus-visible:ring-brand-500 disabled:bg-ink-100 bg-surface w-full rounded-[var(--radius-control)] border px-3 py-2 text-sm transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:outline-none"
         />
       </div>
 
@@ -122,10 +122,10 @@ async function signOut(): Promise<void> {
           Workspace URL
         </label>
         <div
-          class="border-ink-200 bg-surface focus-within:ring-brand-500 flex items-stretch overflow-hidden rounded-[var(--radius-control)] border focus-within:ring-2"
+          class="border-outline bg-surface focus-within:ring-brand-500 flex items-stretch overflow-hidden rounded-[var(--radius-control)] border focus-within:ring-2"
         >
           <span
-            class="text-ink-500 bg-surface-raised border-ink-200 border-r px-3 py-2 font-mono text-xs"
+            class="text-ink-500 bg-surface-raised border-outline border-r px-3 py-2 font-mono text-xs"
           >
             app/
           </span>
@@ -150,7 +150,7 @@ async function signOut(): Promise<void> {
       <button
         type="submit"
         :disabled="!canSubmit"
-        class="bg-brand-500 hover:bg-brand-600 focus-visible:ring-brand-500 text-ink-50 inline-flex w-full items-center justify-center rounded-[var(--radius-control)] px-4 py-2.5 text-sm font-medium shadow-[var(--shadow-card)] transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+        class="bg-primary hover:bg-primary-slate focus-visible:ring-secondary text-on-primary inline-flex w-full items-center justify-center rounded-[var(--radius-control)] px-4 py-2.5 text-sm font-medium shadow-[var(--shadow-card)] transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
       >
         {{ submitting ? 'Creating…' : 'Create organisation' }}
       </button>
@@ -158,7 +158,7 @@ async function signOut(): Promise<void> {
 
     <button
       type="button"
-      class="bg-surface text-ink-700 border-ink-200 hover:border-ink-300 focus-visible:ring-brand-500 inline-flex w-full items-center justify-center rounded-[var(--radius-control)] border px-4 py-2.5 text-sm font-medium shadow-[var(--shadow-card)] transition-[border-color,background-color] duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+      class="bg-surface text-ink-700 border-outline hover:border-outline-strong focus-visible:ring-brand-500 inline-flex w-full items-center justify-center rounded-[var(--radius-control)] border px-4 py-2.5 text-sm font-medium shadow-[var(--shadow-card)] transition-[border-color,background-color] duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
       @click="signOut"
     >
       Sign out

@@ -12,7 +12,7 @@ defineProps<{
 </script>
 
 <template>
-  <div class="min-w-0">
+  <div class="surface-enter min-w-0">
     <DashboardPageHeader
       title="Health"
       subtitle="Scanner services and their reported availability."
@@ -24,12 +24,13 @@ defineProps<{
     />
     <p v-else-if="loading" role="status" class="text-ink-500 mt-6 text-sm">Checking services…</p>
     <p v-else-if="error" role="alert" class="text-risk-critical-text mt-6 text-sm">{{ error }}</p>
-    <DsCard v-else class="mt-6 max-w-2xl">
-      <ul class="divide-ink-200 divide-y">
+    <DsCard v-else class="surface-enter surface-enter-delay-1 mt-6 max-w-2xl">
+      <ul class="divide-outline divide-y">
         <li
-          v-for="service in services"
+          v-for="(service, index) in services"
           :key="service.name"
-          class="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+          class="surface-enter flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+          :style="{ animationDelay: `${Math.min(index, 8) * 50}ms` }"
         >
           <span class="text-ink-800 font-mono text-sm">{{ service.name }}</span>
           <DsBadge :tone="service.healthy ? 'low' : 'high'">

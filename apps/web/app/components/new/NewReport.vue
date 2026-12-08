@@ -7,12 +7,12 @@ defineProps<{ scanId: string; canExport?: boolean }>();
 </script>
 
 <template>
-  <div class="min-w-0">
+  <div class="surface-enter min-w-0">
     <DashboardPageHeader
       title="Report"
       subtitle="Export the technical evidence for this scan. Not legal advice."
     />
-    <DsCard class="mt-6 max-w-xl">
+    <DsCard class="surface-enter surface-enter-delay-1 mt-6 max-w-xl">
       <p class="text-ink-500 font-mono text-[11px] tracking-wider uppercase">Scan</p>
       <p class="text-ink-900 mt-2 font-mono text-sm">{{ scanId }}</p>
       <p class="text-ink-500 mt-3 text-sm">

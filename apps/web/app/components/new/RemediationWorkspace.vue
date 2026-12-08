@@ -60,7 +60,7 @@ async function save(): Promise<void> {
 </script>
 
 <template>
-  <div class="min-w-0">
+  <div class="surface-enter min-w-0">
     <DashboardPageHeader
       title="Remediation workspace"
       subtitle="Triage findings by disposition; evidence and fixes stay attached."
@@ -74,10 +74,15 @@ async function save(): Promise<void> {
 
     <div
       v-if="findings.length > 0"
-      class="bg-surface border-ink-200 overflow-hidden rounded-[var(--radius-card)] border shadow-[var(--shadow-card)]"
+      class="bg-surface border-outline surface-enter surface-enter-delay-1 overflow-hidden rounded-[var(--radius-card)] border shadow-[var(--shadow-card)]"
     >
-      <ul class="divide-ink-200 divide-y">
-        <li v-for="finding in findings" :key="finding.id">
+      <ul class="divide-outline divide-y">
+        <li
+          v-for="(finding, index) in findings"
+          :key="finding.id"
+          class="surface-enter"
+          :style="{ animationDelay: `${Math.min(index, 8) * 50}ms` }"
+        >
           <button
             type="button"
             class="hover:bg-surface-raised focus-visible:ring-brand-500 flex w-full items-center gap-3 px-5 py-3 text-left transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
@@ -112,7 +117,7 @@ async function save(): Promise<void> {
           <span class="text-ink-500 font-mono text-xs uppercase">Status</span>
           <select
             v-model="status"
-            class="bg-surface text-ink-900 border-ink-300 focus:border-brand-500 focus:ring-brand-100 mt-2 w-full rounded-[var(--radius-control)] border px-3 py-2 text-sm focus:ring-3 focus:outline-none"
+            class="bg-surface text-ink-900 border-outline-strong focus:border-brand-500 focus:ring-brand-100 mt-2 w-full rounded-[var(--radius-control)] border px-3 py-2 text-sm focus:ring-3 focus:outline-none"
           >
             <option v-for="option in STATUS_OPTIONS" :key="option" :value="option">
               {{ option }}

@@ -19,7 +19,7 @@ const EXPORTS = [
 </script>
 
 <template>
-  <div class="min-w-0">
+  <div class="surface-enter min-w-0">
     <DashboardPageHeader
       title="Exports"
       subtitle="Machine-readable and issue-ready views of control results."
@@ -27,10 +27,11 @@ const EXPORTS = [
 
     <div class="grid gap-3 sm:grid-cols-2">
       <a
-        v-for="item in EXPORTS"
+        v-for="(item, index) in EXPORTS"
         :key="item.label"
         :href="item.href"
-        class="bg-surface border-ink-200 hover:border-ink-300 focus-visible:ring-brand-500 rounded-[var(--radius-card)] border p-5 shadow-[var(--shadow-card)] transition-[border-color,box-shadow] duration-[var(--motion-fast)] hover:shadow-[var(--shadow-popover)] focus-visible:ring-2 focus-visible:outline-none"
+        class="bg-surface border-outline hover:border-outline-strong focus-visible:ring-brand-500 surface-enter card-elevate rounded-[var(--radius-card)] border p-5 shadow-[var(--shadow-card)] focus-visible:ring-2 focus-visible:outline-none"
+        :style="{ animationDelay: `${index * 70}ms` }"
       >
         <span class="flex items-center justify-between gap-3">
           <span class="text-ink-900 text-sm font-medium">{{ item.label }}</span>
