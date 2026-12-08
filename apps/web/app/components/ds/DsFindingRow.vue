@@ -10,7 +10,7 @@ defineEmits<{ select: [finding: FindingView] }>();
 <template>
   <button
     type="button"
-    class="bg-surface border-ink-200 focus-visible:ring-brand-500 hover:border-ink-300 flex w-full items-start gap-3 rounded-[var(--radius-card)] border p-3.5 text-left transition-[border-color,box-shadow] duration-[var(--motion-fast)] hover:shadow-[var(--shadow-card)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+    class="bg-surface border-outline focus-visible:ring-brand-500 hover:border-outline-strong flex w-full items-start gap-3 rounded-[var(--radius-card)] border p-3.5 text-left transition-[border-color,box-shadow] duration-[var(--motion-fast)] hover:shadow-[var(--shadow-card)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
     @click="$emit('select', finding)"
   >
     <DsBadge :tone="finding.severity">{{ finding.severity }}</DsBadge>

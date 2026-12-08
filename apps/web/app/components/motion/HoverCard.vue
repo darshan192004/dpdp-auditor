@@ -42,7 +42,7 @@ const { reduceMotion } = useReadinessMotion();
         v-if="show"
         :id="id"
         role="tooltip"
-        class="bg-surface-raised border-ink-200 absolute left-1/2 z-40 w-56 -translate-x-1/2 rounded-[var(--radius-control)] border p-2 text-xs shadow-[var(--shadow-popover)]"
+        class="bg-surface-raised border-outline absolute left-1/2 z-40 w-56 -translate-x-1/2 rounded-[var(--radius-control)] border p-2 text-xs shadow-[var(--shadow-popover)]"
         :class="side === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'"
         :initial="reduceMotion ? false : { opacity: 0, y: side === 'top' ? 4 : -4 }"
         :animate="reduceMotion ? {} : ENTER_MOTION"

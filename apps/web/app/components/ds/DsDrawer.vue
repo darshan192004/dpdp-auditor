@@ -87,9 +87,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
       />
       <div
         ref="panel"
-        class="bg-surface border-ink-200 relative h-full w-full max-w-lg overflow-y-auto border-l p-6 shadow-[var(--shadow-popover)]"
+        class="bg-surface border-outline relative h-full w-full max-w-lg overflow-y-auto border-l p-6 shadow-[var(--shadow-popover)]"
       >
-        <div class="border-ink-200 flex items-start justify-between gap-4 border-b pb-4">
+        <div class="border-outline flex items-start justify-between gap-4 border-b pb-4">
           <h2
             ref="heading"
             tabindex="-1"
@@ -100,7 +100,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
           <button
             type="button"
             aria-label="Close drawer"
-            class="border-ink-200 hover:bg-surface-raised focus-visible:ring-brand-500 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] border transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+            class="border-outline hover:bg-surface-raised focus-visible:ring-brand-500 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] border transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
             @click="emit('close')"
           >
             <AppIcon name="x" :size="16" />

@@ -20,7 +20,7 @@ function toggle(option: string): void {
       :class="
         modelValue.includes(option)
           ? 'border-brand-500 bg-brand-50 text-brand-900'
-          : 'border-ink-300 bg-surface text-ink-600 hover:border-ink-400 hover:text-ink-900'
+          : 'border-outline-strong bg-surface text-ink-600 hover:border-ink-400 hover:text-ink-900'
       "
       :aria-pressed="modelValue.includes(option)"
       @click="toggle(option)"

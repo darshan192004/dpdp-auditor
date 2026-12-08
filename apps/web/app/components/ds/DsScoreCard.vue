@@ -11,7 +11,7 @@ defineProps<{
 
 <template>
   <div
-    class="bg-surface border-ink-200 rounded-[var(--radius-card)] border p-5 shadow-[var(--shadow-card)] lg:p-6"
+    class="bg-surface border-outline rounded-[var(--radius-card)] border p-5 shadow-[var(--shadow-card)] lg:p-6"
   >
     <p class="text-ink-500 font-mono text-[11px] tracking-[0.08em] uppercase">Readiness score</p>
     <div class="mt-3 flex flex-wrap items-end gap-3">

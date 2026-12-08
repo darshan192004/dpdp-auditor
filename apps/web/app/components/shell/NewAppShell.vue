@@ -7,11 +7,30 @@ import ConsoleSidebar from '~/components/shell/ConsoleSidebar.vue';
 import AppIcon from '~/components/ui/AppIcon.vue';
 import DsBreadcrumb from '~/components/ds/DsBreadcrumb.vue';
 import DsToastHost from '~/components/ds/DsToastHost.vue';
+import { useAppContext } from '~/composables/useAppContext';
 import { breadcrumbsFor } from '~/utils/breadcrumbs';
 import { APP_COMMANDS } from '~/utils/commands';
 
 const route = useRoute();
 const crumbs = computed(() => breadcrumbsFor(route.path));
+
+// The topbar mirrors the Stitch shell: workspace identity on the left, search,
+// help and the signed-in account on the right. Org and user come from the
+// SSR-hydrated app context so the chrome never invents a tenant or a person.
+const { user, org } = useAppContext();
+const orgName = computed(() => org.value?.name ?? 'Workspace');
+const orgInitial = computed(() => orgName.value.trim().charAt(0).toUpperCase() || 'W');
+const accountName = computed(() => user.value?.name ?? user.value?.email ?? 'Account');
+const accountInitials = computed(() => {
+  const source = user.value?.name ?? user.value?.email ?? 'DP';
+  const words = source.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return 'DP';
+  const initials = words
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join('');
+  return initials || 'DP';
+});
 
 /** The 21st-style quick switcher stays presentational: data in, events out. */
 const paletteItems: readonly PaletteItem[] = APP_COMMANDS.map(({ id, label, to, hint }) => ({
@@ -115,7 +134,7 @@ watch(mobileOpen, async (open) => {
 </script>
 
 <template>
-  <div class="bg-canvas text-ink-800 min-h-screen">
+  <div class="bg-canvas text-ink-800 min-h-screen overflow-x-clip">
     <a
       href="#main"
       :inert="mobileOpen"
@@ -127,7 +146,6 @@ watch(mobileOpen, async (open) => {
     <div v-if="desktopOpen" id="app-sidebar" class="fixed inset-y-0 left-0 z-30 hidden lg:block">
       <ConsoleSidebar />
     </div>
-
     <div
       v-if="mobileOpen"
       id="app-sidebar-mobile"
@@ -138,11 +156,11 @@ watch(mobileOpen, async (open) => {
       @keydown.esc="closeMobile"
     >
       <div class="absolute inset-0 bg-[var(--color-overlay)]" @click="closeMobile" />
-      <div ref="mobilePanel" class="bg-canvas relative h-full w-64 max-w-[85vw]">
+      <div ref="mobilePanel" class="bg-surface-dark relative h-full w-60 max-w-[85vw]">
         <button
           type="button"
           aria-label="Close navigation menu"
-          class="border-ink-300 hover:bg-surface-raised absolute top-3 right-3 z-10 inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] border"
+          class="border-primary-slate bg-primary text-on-surface-dark hover:bg-primary-slate absolute top-3 right-3 z-10 inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] border"
           @click="closeMobile"
         >
           <AppIcon name="x" :size="18" />
@@ -151,51 +169,83 @@ watch(mobileOpen, async (open) => {
       </div>
     </div>
 
-    <div :inert="mobileOpen" class="flex min-h-screen" :class="desktopOpen ? 'lg:pl-64' : ''">
+    <div :inert="mobileOpen" class="flex min-h-screen" :class="desktopOpen ? 'lg:pl-60' : ''">
       <div class="flex min-w-0 flex-1 flex-col">
         <header
-          class="border-ink-200 bg-surface/90 sticky top-0 z-20 flex min-h-16 items-center gap-3 border-b px-4 backdrop-blur-md lg:px-8"
+          class="border-outline bg-surface sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b px-4 lg:px-6"
         >
-          <button
-            ref="hamburger"
-            type="button"
-            class="border-ink-200 hover:bg-surface-raised inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-control)] border transition-colors duration-[var(--motion-fast)]"
-            :aria-label="navOpen ? 'Close navigation' : 'Open navigation'"
-            :aria-expanded="navOpen"
-            @click="toggleNav"
-          >
-            <AppIcon :name="navOpen ? 'x' : 'menu'" :size="18" />
-          </button>
-          <NuxtLink
-            to="/app"
-            class="text-brand-600 font-mono text-xs tracking-wider uppercase lg:hidden"
-          >
-            DPDPA / Console
-          </NuxtLink>
-          <div class="hidden min-w-0 sm:block">
-            <DsBreadcrumb :crumbs="crumbs" />
-          </div>
-          <button
-            type="button"
-            class="border-ink-200 bg-surface-raised hover:border-ink-300 focus-visible:ring-brand-500 text-ink-500 ml-auto inline-flex h-10 w-10 shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] border transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none sm:w-56 sm:justify-start sm:px-3"
-            aria-label="Open command palette"
-            aria-keyshortcuts="Meta+K Control+K"
-            @click="paletteOpen = true"
-          >
-            <AppIcon name="search" :size="16" />
-            <span class="hidden text-sm sm:inline">Search pages</span>
-            <kbd
-              class="border-ink-300 bg-surface text-ink-600 ml-auto hidden rounded-[4px] border px-1.5 py-0.5 font-mono text-[10px] sm:inline"
+          <div class="flex min-w-0 items-center gap-3">
+            <button
+              ref="hamburger"
+              type="button"
+              class="border-outline hover:bg-surface-raised inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-control)] border transition-colors duration-[var(--motion-fast)] ease-[var(--ease-out)] lg:hidden"
+              :aria-label="navOpen ? 'Close navigation' : 'Open navigation'"
+              :aria-expanded="navOpen"
+              @click="toggleNav"
             >
-              ⌘K
-            </kbd>
-          </button>
+              <AppIcon :name="navOpen ? 'x' : 'menu'" :size="18" />
+            </button>
+            <NuxtLink
+              to="/app/settings/org"
+              class="border-outline bg-canvas hover:border-outline-strong focus-visible:ring-secondary inline-flex min-w-0 items-center gap-2 rounded-[var(--radius-control)] border px-3 py-1.5 transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+            >
+              <span
+                class="bg-primary text-on-primary flex h-5 w-5 shrink-0 items-center justify-center rounded font-mono text-[11px]"
+                aria-hidden="true"
+              >
+                {{ orgInitial }}
+              </span>
+              <span class="text-on-surface text-label-lg max-w-[11rem] truncate">
+                {{ orgName }}
+              </span>
+              <AppIcon name="unfold-more" :size="16" class="text-text-muted shrink-0" />
+            </NuxtLink>
+            <div class="hidden min-w-0 lg:block">
+              <DsBreadcrumb :crumbs="crumbs" />
+            </div>
+          </div>
+
+          <div class="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              class="border-outline bg-canvas hover:border-outline-strong focus-visible:ring-secondary text-text-muted inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] border px-2 transition-colors duration-[var(--motion-fast)] ease-[var(--ease-out)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none md:w-64 md:justify-start md:px-3"
+              aria-label="Open command palette"
+              aria-keyshortcuts="Meta+K Control+K"
+              @click="paletteOpen = true"
+            >
+              <AppIcon name="search" :size="16" />
+              <span class="hidden text-sm md:inline">Search repos, findings, rules…</span>
+              <kbd
+                class="border-outline bg-surface text-ink-600 ml-auto hidden rounded-[var(--radius-sm)] border px-1.5 py-0.5 font-mono text-[10px] md:inline"
+              >
+                ⌘K
+              </kbd>
+            </button>
+            <NuxtLink
+              to="/app/rules"
+              aria-label="Documentation and help"
+              class="text-text-secondary hover:bg-surface-raised inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-control)] transition-colors duration-[var(--motion-fast)]"
+            >
+              <AppIcon name="help-circle" :size="20" />
+            </NuxtLink>
+            <div class="border-outline flex items-center gap-2 border-l pl-2">
+              <span
+                class="bg-primary text-on-primary flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold"
+                aria-hidden="true"
+              >
+                {{ accountInitials }}
+              </span>
+              <span class="text-on-surface text-label-md hidden max-w-[9rem] truncate sm:inline">
+                {{ accountName }}
+              </span>
+            </div>
+          </div>
         </header>
 
         <main
           id="main"
           tabindex="-1"
-          class="mx-auto w-full max-w-[1320px] min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
+          class="mx-auto w-full max-w-[1280px] min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-6 lg:py-6"
         >
           <slot />
         </main>

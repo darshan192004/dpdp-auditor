@@ -8,7 +8,7 @@ withDefaults(defineProps<{ title?: string; message?: string }>(), {
 <template>
   <div
     role="status"
-    class="bg-surface border-ink-200 rounded-[var(--radius-card)] border p-10 text-center"
+    class="bg-surface border-outline rounded-[var(--radius-card)] border p-10 text-center"
   >
     <div
       class="bg-brand-50 text-brand-600 mx-auto mb-4 grid h-12 w-12 place-items-center rounded-[var(--radius-card)]"

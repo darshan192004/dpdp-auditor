@@ -112,16 +112,16 @@ Redirect rules:
 ```
 
 - Sidebar collapses to an off-canvas drawer below 1024 px.
-- Sidebar shows a plan-usage meter at the bottom (scans used / limit) with an upgrade link.
-- Topbar contains the org switcher, a command palette trigger (`⌘K`), and the account menu.
+- Sidebar is a deep-navy rail (`bg-surface-dark`) with a teal brand mark, grouped navigation, and the technical-evidence disclaimer at the bottom.
+- Topbar contains the breadcrumb and the command palette trigger (`⌘K`); page actions sit in the page header.
 - A skip link (`Skip to content`) is the first focusable element.
 - The shell uses `<NuxtLoadingIndicator>` and a route-level error boundary.
 
 ### 3.2 `auth.vue` — login and onboarding
 
-- Split layout on desktop: product explanation on the left, action card on the right.
-- Single column below 768 px.
-- No navigation sidebar; a minimal logo and "Back to site" link.
+- Split layout on desktop: a deep-navy product panel on the left, the action card on the right.
+- Single column below 1024 px; the product panel compresses to a header band.
+- No navigation sidebar; the brand mark links back to the site.
 - Onboarding is a three-step wizard: create organisation → paste a repository URL → review resolved default branch. Each step is resumable.
 
 ### 3.3 `print.vue` — report preview
@@ -375,8 +375,10 @@ Badges always include text; colour is supplementary.
 ## 6. Design tokens
 
 Tailwind CSS 4 uses CSS-first configuration. Tokens live in `app/assets/css/main.css`.
-The product is light-first "Precision Console": slate canvas, white surfaces,
-one teal accent, Geist Sans/Mono. Dark values override the same semantic names
+The product follows the Stitch "DPDP Auditor Platform Design": a light-first
+workbench with a deep-navy foundation (`#101b2b`), a dark navigation rail
+(`#0b1220`), slate separation (`#263548`), and one teal accent on a crisp canvas.
+Geist Sans/Mono carry all type. Dark values override the same semantic names
 under `[data-theme="dark"]`.
 
 ```css
@@ -410,6 +412,24 @@ under `[data-theme="dark"]`.
   --color-ink-700: #263548;
   --color-ink-800: #101b2b;
   --color-ink-900: #0b1220;
+
+  /* Deep-navy foundation: action ink, dark rail, and rail separation. */
+  --color-primary:         #101b2b;
+  --color-primary-slate:   #263548;
+  --color-surface-dark:    #0b1220;
+  --color-on-primary:      #ffffff;
+  --color-on-surface-dark: #f8fafc;
+  --color-outline:         #e2e8f0;
+  --color-outline-strong:  #cbd5e1;
+  --color-text-secondary:  #475569;
+  --color-text-muted:      #64748b;
+  --color-secondary:       #0f766e;
+  --color-teal-light:      #ccfbf1;
+  --color-on-teal-light:   #115e59;
+  --color-success:         #059669;
+  --color-success-bg:      #ecfdf5;
+  --color-success-border:  #a7f3d0;
+  --color-success-text:    #065f46;
 
   /* Risk scale — contrast-checked background / border / text pairs. */
   --color-risk-critical-bg:     #fee2e2;
@@ -459,14 +479,24 @@ under `[data-theme="dark"]`.
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
-  /* Radii */
-  --radius-control: 0.5rem;
-  --radius-card:    0.875rem;
+  /* Radii — crisp engineering corners: 6 controls, 10 cards, 12 dialogs. */
+  --radius-sm:      0.25rem;
+  --radius-control: 0.375rem;
+  --radius-md:      0.5rem;
+  --radius-card:    0.625rem;
+  --radius-dialog:  0.75rem;
   --radius-pill:    9999px;
 
   /* Shadows */
-  --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.05);
-  --shadow-popover: 0 18px 40px -12px rgb(15 23 42 / 0.18);
+  --shadow-card: 0 1px 2px 0 rgb(16 27 43 / 0.04);
+  --shadow-popover: 0 16px 40px -12px rgb(16 27 43 / 0.18);
+
+  /* Motion — state 120ms, surface enter 220ms, surface exit 150ms. */
+  --motion-fast: 120ms;
+  --motion-base: 220ms;
+  --motion-exit: 150ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in:  cubic-bezier(0.4, 0, 1, 1);
 }
 ```
 
@@ -474,15 +504,15 @@ under `[data-theme="dark"]`.
 
 | Purpose | Class |
 |---|---|
-| Primary button | `bg-brand-500 hover:bg-brand-600 text-ink-50` |
+| Primary button | `bg-primary hover:bg-primary-slate text-on-primary` |
 | Page background | `bg-canvas` |
-| Card | `bg-surface border border-ink-200 rounded-[var(--radius-card)] shadow-[var(--shadow-card)]` |
-| Sidebar | `bg-surface border-r border-ink-200` |
-| Muted text | `text-ink-400` |
+| Card | `bg-surface border border-outline rounded-[var(--radius-card)] shadow-[var(--shadow-card)]` |
+| Sidebar | `bg-surface-dark border-r border-primary-slate text-on-surface-dark` |
+| Muted text | `text-text-muted` |
 | Body text | `text-ink-800` |
 | Critical badge | `bg-risk-critical-bg text-risk-critical-text border-risk-critical-border` |
 | Status badge | `bg-status-compliant-bg text-status-compliant-text border-status-compliant-border` |
-| Focus ring | `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2` |
+| Focus ring | `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2` |
 
 ### 6.2 Typography scale
 
@@ -502,20 +532,20 @@ Do not skip heading levels. The page has exactly one `h1`.
 
 - Spacing follows the 4 px scale: 1, 2, 3, 4, 6, 8, 12, 16, 24.
 - Cards use 16–24 px padding; tables use 12 px cell padding.
-- Controls use 6 px radius; cards 12 px; badges and avatars are pills.
+- Controls use 6 px radius; cards 10 px; dialogs and drawers 12 px; badges and avatars are pills.
 - No arbitrary pixel values. No `rounded-2xl` everywhere.
 
 ### 6.4 Dark mode
 
-The product ships dark-only: the token values above are the dark palette, and
-`color-scheme: dark` is set in `main.css`. A light theme is not a supported
-surface. Risk and status pairs were re-checked for contrast on `--color-surface`
-(text ≥ 4.5:1, borders and solid dots ≥ 3:1).
+The product is light-first. The token values above are the default light palette;
+`[data-theme="dark"]` overrides the same semantic names, and `color-scheme` is set
+in `main.css`. Risk and status pairs were re-checked for contrast on
+`--color-surface` (text ≥ 4.5:1, borders and solid dots ≥ 3:1).
 
-Elevation is a four-step surface ladder — rail `--color-ink-50` (pure black) →
+Elevation is a four-step surface ladder — dark rail `--color-surface-dark` →
 canvas `--color-canvas` → card `--color-surface` → raised `--color-surface-raised`.
-Cards carry no outline; the step between canvas and card is what separates them.
-Hairlines (`--color-ink-200`) are reserved for table dividers and form controls.
+Cards carry a 1 px `--color-outline` border plus the resting shadow; floating
+overlays (drawer, command palette, dialog) lift with `--shadow-popover`.
 
 ---
 
