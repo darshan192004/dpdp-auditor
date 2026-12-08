@@ -8,11 +8,11 @@ import type { ScanCounts } from '~~/shared/scan';
 const props = defineProps<{ counts?: Partial<ScanCounts> | null }>();
 
 const LEVELS = [
-  { key: 'critical', tone: 'bg-risk-critical-solid' },
-  { key: 'high', tone: 'bg-risk-high-solid' },
-  { key: 'medium', tone: 'bg-risk-medium-solid' },
-  { key: 'low', tone: 'bg-risk-low-solid' },
-  { key: 'info', tone: 'bg-risk-info-solid' },
+  { key: 'critical', tone: 'bg-risk-critical-solid', text: 'text-risk-critical-text' },
+  { key: 'high', tone: 'bg-risk-high-solid', text: 'text-risk-high-text' },
+  { key: 'medium', tone: 'bg-risk-medium-solid', text: 'text-risk-medium-text' },
+  { key: 'low', tone: 'bg-risk-low-solid', text: 'text-risk-low-text' },
+  { key: 'info', tone: 'bg-risk-info-solid', text: 'text-risk-info-text' },
 ] as const;
 
 const hasCounts = computed(() => Number.isFinite(props.counts?.total));
@@ -30,34 +30,34 @@ function width(key: keyof ScanCounts): string {
 </script>
 
 <template>
-  <div data-testid="severity-bar">
+  <div data-testid="severity-bar" class="flex flex-col gap-3">
     <div
-      class="bg-surface-raised flex h-3 overflow-hidden rounded-[var(--radius-pill)]"
+      class="bg-surface-raised bar-grow flex h-3 w-full gap-1 overflow-hidden rounded-full"
       role="img"
       :aria-label="
         hasCounts ? `${counts?.total} findings by severity` : 'Findings not available yet'
       "
     >
       <div
-        v-for="level in LEVELS"
+        v-for="(level, index) in LEVELS"
         :key="level.key"
         :class="level.tone"
-        :style="{ width: width(level.key) }"
+        :style="{ width: width(level.key), animationDelay: `${180 + index * 60}ms` }"
+        :title="`${level.key}: ${value(level.key)}`"
       />
     </div>
-    <p class="text-ink-500 mt-3 font-mono text-xs">
-      {{ hasCounts ? `${counts?.total} total findings` : 'Findings not available yet' }}
-    </p>
-    <dl class="mt-4 space-y-2">
-      <div v-for="level in LEVELS" :key="level.key" class="flex items-center justify-between gap-3">
-        <dt class="flex items-center gap-2">
-          <span class="h-2 w-2 rounded-full" :class="level.tone" aria-hidden="true" />
-          <span class="text-ink-600 font-mono text-[11px] tracking-wider uppercase">
-            {{ level.key }}
-          </span>
-        </dt>
-        <dd class="text-ink-900 font-mono text-sm tabular-nums">{{ value(level.key) }}</dd>
+
+    <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div v-for="level in LEVELS" :key="level.key" class="min-w-0">
+        <dt :class="level.text" class="text-label-md truncate capitalize">{{ level.key }}</dt>
+        <dd class="text-on-surface font-headline text-headline-md tabular-nums">
+          {{ value(level.key) }}
+        </dd>
       </div>
     </dl>
+
+    <p class="text-text-muted text-mono-sm font-mono">
+      {{ hasCounts ? `${counts?.total} total findings` : 'Findings not available yet' }}
+    </p>
   </div>
 </template>

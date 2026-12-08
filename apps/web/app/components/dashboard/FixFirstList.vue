@@ -17,16 +17,21 @@ const ranked = computed(() =>
 <template>
   <section
     aria-labelledby="fix-first-heading"
-    class="bg-surface border-ink-200 min-w-0 rounded-[var(--radius-card)] border shadow-[var(--shadow-card)]"
+    class="bg-surface border-outline min-w-0 rounded-[var(--radius-card)] border shadow-[var(--shadow-card)]"
   >
-    <div class="border-ink-200 flex items-center justify-between gap-3 border-b px-5 py-4">
-      <h2 id="fix-first-heading" class="text-ink-900 text-lg font-semibold tracking-tight">
+    <div class="border-outline flex items-center justify-between gap-3 border-b px-5 py-4">
+      <h2 id="fix-first-heading" class="text-on-surface text-title-lg font-title">
         Fix these first
       </h2>
       <span class="text-ink-500 font-mono text-xs">{{ ranked.length }}</span>
     </div>
-    <ul v-if="ranked.length > 0" class="divide-ink-200 divide-y">
-      <li v-for="finding in ranked" :key="finding.id">
+    <ul v-if="ranked.length > 0" class="divide-outline divide-y">
+      <li
+        v-for="(finding, index) in ranked"
+        :key="finding.id"
+        class="surface-enter"
+        :style="{ animationDelay: `${Math.min(index, 8) * 70}ms` }"
+      >
         <button
           type="button"
           class="hover:bg-surface-raised focus-visible:ring-brand-500 flex w-full items-center justify-between gap-3 px-5 py-3 text-left transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
@@ -35,8 +40,8 @@ const ranked = computed(() =>
           <span class="flex min-w-0 items-start gap-3">
             <SeverityBadge :severity="finding.severity" class="mt-0.5 shrink-0" />
             <span class="min-w-0">
-              <span class="text-ink-900 block truncate text-sm">{{ finding.message }}</span>
-              <span class="text-ink-500 mt-1 block font-mono text-[11px]">
+              <span class="text-on-surface text-body-sm block truncate">{{ finding.message }}</span>
+              <span class="text-text-muted text-mono-sm mt-1 block font-mono">
                 {{ finding.filePath }} · {{ finding.dpdpa?.code ?? 'unmapped' }}
               </span>
             </span>
@@ -45,6 +50,6 @@ const ranked = computed(() =>
         </button>
       </li>
     </ul>
-    <p v-else class="text-ink-500 px-5 py-6 text-sm">No open findings to rank.</p>
+    <p v-else class="text-text-muted text-body-sm px-5 py-6">No open findings to rank.</p>
   </section>
 </template>

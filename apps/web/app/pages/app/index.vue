@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted } from 'vue';
 
+import { useAppContext } from '~/composables/useAppContext';
+
 import DsErrorState from '~/components/ds/DsErrorState.vue';
 import NewOverview from '~/components/new/NewOverview.vue';
+import type { AuditLogListResponse } from '~~/shared/audit';
 import { ruleSections, type RuleSectionOption, type RulesPage } from '~~/shared/rules';
+import type { RepoListView } from '~~/shared/repo';
 import type { ScanDetail, ScanSummary, ScanListPage } from '~~/shared/scan';
 import type { FindingsPage } from '~~/shared/findings';
 
@@ -22,6 +26,8 @@ interface CatalogSummary {
 // empties the authenticated below-the-fold data on first paint.
 const requestFetch = useRequestFetch();
 
+const { user } = useAppContext();
+
 const catalogRequest = await useAsyncData<CatalogSummary>('overview-catalog', async () => {
   const page = await requestFetch<RulesPage>('/api/v1/rules');
   const controls = page.data;
@@ -33,14 +39,36 @@ const catalogRequest = await useAsyncData<CatalogSummary>('overview-catalog', as
   };
 });
 
-const latestRequest = await useAsyncData<ScanSummary | null>('overview-latest-scan', async () => {
+const recentRequest = await useAsyncData<ScanSummary[]>('overview-recent-scans', async () => {
   const page = await requestFetch<{ data: ScanListPage }>(
-    '/api/v1/scans?status=completed&pageSize=1',
+    '/api/v1/scans?status=completed&pageSize=5',
   );
-  return page.data.items[0] ?? null;
+  return page.data.items;
 });
 
-const scanId = computed(() => latestRequest.data.value?.id ?? '');
+const reposRequest = await useAsyncData<number | null>('overview-repositories', async () => {
+  try {
+    const page = await requestFetch<{ data: RepoListView }>('/api/v1/repos');
+    return page.data.items.length;
+  } catch {
+    return null;
+  }
+});
+
+const auditRequest = await useAsyncData<AuditLogListResponse['data'] | null>(
+  'overview-recent-activity',
+  async () => {
+    try {
+      const page = await requestFetch<AuditLogListResponse>('/api/v1/audit-logs?page=1&pageSize=4');
+      return page.data;
+    } catch {
+      return null;
+    }
+  },
+);
+
+const latestScan = computed(() => recentRequest.data.value?.[0] ?? null);
+const scanId = computed(() => latestScan.value?.id ?? '');
 const detailRequest = await useAsyncData<ScanDetail | null>(
   'overview-scan-detail',
   () =>
@@ -84,7 +112,7 @@ let refreshTimer: ReturnType<typeof setInterval> | undefined;
 onMounted(() => {
   refreshTimer = setInterval(() => {
     if (document.visibilityState !== 'visible') return;
-    void latestRequest.refresh();
+    void recentRequest.refresh();
     void detailRequest.refresh();
     void findingsRequest.refresh({ dedupe: 'defer' });
     void healthRequest.refresh();
@@ -103,7 +131,7 @@ const openFindings = computed(() =>
 const failed = computed(() =>
   [
     { label: 'Rules catalog', request: catalogRequest },
-    { label: 'Latest scan', request: latestRequest },
+    { label: 'Recent scans', request: recentRequest },
     { label: 'Scan detail', request: detailRequest },
     { label: 'Findings', request: findingsRequest },
   ].find(({ request }) => request.error.value),
@@ -147,6 +175,11 @@ const sections = computed(() =>
     :sections="sections"
     :findings="openFindings"
     :health="healthRequest.data.value ?? 'unavailable'"
-    :recent-scans="latestRequest.data.value ? [latestRequest.data.value] : []"
+    :user-name="user?.name ?? null"
+    :recent-scans="recentRequest.data.value ?? []"
+    :recent-activity="auditRequest.data.value ?? []"
+    :activity-unavailable="auditRequest.data.value === null"
+    :repository-count="reposRequest.data.value ?? null"
+    :repos-unavailable="reposRequest.data.value === null"
   />
 </template>

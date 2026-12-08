@@ -5,6 +5,7 @@ import StatusChip from './StatusChip.vue';
 import {
   SCAN_STATUSES,
   SCAN_STATUS_LABELS,
+  formatDuration,
   formatScore,
   formatTimestamp,
   type ScanListPage,
@@ -20,8 +21,18 @@ const props = withDefaults(
     loading?: boolean;
     canSubmit?: boolean;
     showFilters?: boolean;
+    showId?: boolean;
+    title?: string;
+    viewAllHref?: string;
   }>(),
-  { loading: false, canSubmit: true, showFilters: true },
+  {
+    loading: false,
+    canSubmit: true,
+    showFilters: true,
+    showId: false,
+    title: 'Scan history',
+    viewAllHref: '',
+  },
 );
 
 const emit = defineEmits<{
@@ -43,31 +54,48 @@ const pages = computed(() =>
 // Deterministic UTC string: toLocaleDateString differs between server and
 // browser locales and caused a hydration mismatch on first paint.
 const when = (iso: string) => formatTimestamp(iso);
+const duration = (scan: ScanSummary) => {
+  if (!scan.completedAt) return scan.status === 'completed' ? '—' : 'In progress';
+  const ms = new Date(scan.completedAt).getTime() - new Date(scan.createdAt).getTime();
+  return Number.isFinite(ms) && ms >= 0 ? formatDuration(ms) : '—';
+};
 </script>
 
 <template>
   <section
     aria-labelledby="scans-table-heading"
-    class="bg-surface border-ink-200 min-w-0 overflow-hidden rounded-[var(--radius-card)] border shadow-[var(--shadow-card)]"
+    class="bg-surface border-outline max-w-full min-w-0 overflow-hidden rounded-[var(--radius-card)] border"
   >
-    <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-      <h2 id="scans-table-heading" class="text-ink-900 text-lg font-semibold tracking-tight">
-        Scan history
+    <div
+      class="bg-surface-secondary border-outline px-lg py-md flex flex-wrap items-center justify-between gap-3 border-b"
+    >
+      <h2 id="scans-table-heading" class="text-on-surface text-title-lg font-title">
+        {{ title }}
       </h2>
+      <NuxtLink
+        v-if="viewAllHref"
+        :to="viewAllHref"
+        class="text-secondary text-label-md hover:underline"
+      >
+        All scans
+      </NuxtLink>
       <button
-        v-if="canSubmit"
+        v-else-if="canSubmit"
         type="button"
         data-action="new-scan"
-        class="bg-brand-500 text-ink-50 hover:bg-brand-600 focus-visible:ring-brand-500 inline-flex items-center rounded-[var(--radius-control)] px-3 py-1.5 text-sm font-medium transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+        class="bg-primary text-on-primary hover:bg-primary-slate focus-visible:ring-secondary text-label-lg px-lg inline-flex items-center gap-2 rounded-[var(--radius-control)] py-2 transition-colors duration-[var(--motion-fast)] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
         @click="emit('newScan')"
       >
-        + New scan
+        <span class="material-symbols-outlined" :style="{ fontSize: '18px' }" aria-hidden="true"
+          >add_circle</span
+        >
+        New scan
       </button>
     </div>
 
     <div
       v-if="showFilters"
-      class="border-ink-200 flex flex-wrap gap-2 border-t px-5 py-3"
+      class="border-outline px-lg flex flex-wrap items-center gap-2 border-b py-3"
       role="group"
       aria-label="Filter scans by status"
     >
@@ -80,49 +108,84 @@ const when = (iso: string) => formatTimestamp(iso);
         :disabled="loading"
         :class="
           status === option.value
-            ? 'bg-brand-500 text-ink-50 border-brand-500'
-            : 'bg-surface text-ink-600 border-ink-200 hover:border-ink-300'
+            ? 'bg-secondary text-on-secondary border-secondary'
+            : 'bg-surface text-text-secondary border-outline-strong hover:border-outline'
         "
-        class="rounded-[var(--radius-pill)] border px-2.5 py-1 font-mono text-[11px] transition-colors duration-[var(--motion-fast)] disabled:opacity-40"
+        class="text-label-md rounded-full border px-3 py-1 transition-colors duration-[var(--motion-fast)] disabled:opacity-40"
         @click="emit('update:status', option.value)"
       >
         {{ option.label }}
       </button>
     </div>
 
-    <div v-if="loading" role="status" class="text-ink-500 px-5 py-6 text-sm">Loading scans.</div>
-    <p v-else-if="scans.length === 0" class="text-ink-500 px-5 py-6 text-sm">No scans yet.</p>
-    <div v-else class="border-ink-200 overflow-x-auto border-t">
-      <table class="w-full min-w-[640px] text-left text-sm">
-        <thead
-          class="bg-surface-raised text-ink-500 font-mono text-[11px] tracking-wider uppercase"
-        >
+    <div v-if="loading" role="status" class="text-text-muted px-lg text-body-md py-6">
+      Loading scans.
+    </div>
+    <p v-else-if="scans.length === 0" class="text-text-muted px-lg text-body-md py-6">
+      No scans yet.
+    </p>
+    <div v-else class="border-outline overflow-x-auto">
+      <table class="w-full min-w-[640px] border-collapse text-left">
+        <thead class="bg-surface-secondary border-outline text-text-secondary border-b">
           <tr>
-            <th class="px-5 py-2.5 font-medium">Repository</th>
-            <th class="px-5 py-2.5 font-medium">Status</th>
-            <th class="px-5 py-2.5 font-medium">Score</th>
-            <th class="px-5 py-2.5 font-medium">When</th>
+            <th v-if="showId" scope="col" class="text-label-md px-lg py-md font-medium">Scan ID</th>
+            <th scope="col" class="text-label-md px-lg py-md font-medium">Repository</th>
+            <th scope="col" class="text-label-md px-lg py-md font-medium">Status</th>
+            <th scope="col" class="text-label-md px-lg py-md font-medium">Score</th>
+            <th scope="col" class="text-label-md px-lg py-md font-medium">Findings</th>
+            <th v-if="showId" scope="col" class="text-label-md px-lg py-md font-medium">
+              Duration
+            </th>
+            <th scope="col" class="text-label-md px-lg py-md font-medium">Scan date</th>
+            <th scope="col" class="text-label-md px-lg py-md text-right font-medium">Actions</th>
           </tr>
         </thead>
-        <tbody class="divide-ink-200 divide-y">
+        <tbody class="divide-outline divide-y">
           <tr
             v-for="scan in scans"
             :key="scan.id"
-            class="hover:bg-surface-raised transition-colors duration-[var(--motion-fast)]"
+            class="hover:bg-canvas transition-colors duration-[var(--motion-fast)]"
           >
-            <td class="px-5 py-2.5">
+            <td v-if="showId" class="px-lg py-md text-secondary text-mono-sm font-mono">
+              {{ scan.id.slice(0, 12) }}
+            </td>
+            <td class="px-lg py-md">
               <NuxtLink
                 :to="`/app/scans/${scan.id}`"
-                class="text-brand-600 hover:text-brand-700 font-mono text-sm hover:underline"
+                class="text-on-surface hover:text-brand-700 text-mono-sm font-mono hover:underline"
               >
                 {{ scan.repositoryFullName }}
               </NuxtLink>
             </td>
-            <td class="px-5 py-2.5"><StatusChip :status="scan.status" /></td>
-            <td class="px-5 py-2.5 font-mono tabular-nums">
+            <td class="px-lg py-md"><StatusChip :status="scan.status" /></td>
+            <td
+              class="text-on-surface px-lg py-md text-mono-md font-mono font-semibold tabular-nums"
+            >
               {{ scan.score === null ? '—' : formatScore(scan.score) }}
+              <span v-if="scan.grade" class="text-text-secondary font-normal"
+                >({{ scan.grade }})</span
+              >
             </td>
-            <td class="text-ink-500 px-5 py-2.5 font-mono text-xs">{{ when(scan.createdAt) }}</td>
+            <td class="text-text-secondary px-lg py-md text-mono-sm font-mono tabular-nums">
+              {{ scan.counts?.total ?? '—' }} open
+            </td>
+            <td
+              v-if="showId"
+              class="text-text-secondary px-lg py-md text-mono-sm font-mono tabular-nums"
+            >
+              {{ duration(scan) }}
+            </td>
+            <td class="text-text-muted px-lg py-md text-body-sm tabular-nums">
+              {{ when(scan.createdAt) }}
+            </td>
+            <td class="px-lg py-md text-right">
+              <NuxtLink
+                :to="`/app/scans/${scan.id}`"
+                class="text-secondary text-label-md hover:underline"
+              >
+                View report
+              </NuxtLink>
+            </td>
           </tr>
         </tbody>
       </table>
@@ -130,7 +193,7 @@ const when = (iso: string) => formatTimestamp(iso);
 
     <nav
       v-if="pages.length > 1"
-      class="border-ink-200 flex flex-wrap gap-2 border-t px-5 py-3"
+      class="border-outline px-lg flex flex-wrap gap-2 border-t py-3"
       aria-label="Scan pages"
     >
       <button
@@ -141,10 +204,10 @@ const when = (iso: string) => formatTimestamp(iso);
         :aria-current="page === pagination.page ? 'page' : undefined"
         :class="
           page === pagination.page
-            ? 'text-ink-50 bg-brand-500 border-brand-500'
-            : 'bg-surface text-ink-600 border-ink-200 hover:border-ink-300'
+            ? 'text-on-secondary bg-secondary border-secondary'
+            : 'bg-surface text-text-secondary border-outline-strong hover:border-outline'
         "
-        class="rounded-[var(--radius-control)] border px-2 py-1 font-mono text-xs transition-colors duration-[var(--motion-fast)]"
+        class="text-label-md rounded-[var(--radius-control)] border px-2.5 py-1 font-mono transition-colors duration-[var(--motion-fast)]"
         @click="emit('update:page', page)"
       >
         {{ page }}
